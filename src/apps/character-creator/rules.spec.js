@@ -67,7 +67,7 @@ const fullDraft = () => ({
 
 describe('traits', () => {
   test('nation comes before traits and validation follows the step order', () => {
-    expect(STEPS.slice(0, 4)).toEqual(['concept', 'nation', 'traits', 'backgrounds']);
+    expect(STEPS.slice(0, 4)).toEqual(['nation', 'concept', 'traits', 'backgrounds']);
     const errors = validate(newDraft(), catalog);
     expect(errors[STEPS.indexOf('nation')]).toContain('SVNSEA2E.Creator.ErrNation');
     expect(errors[STEPS.indexOf('traits')]).toContain('SVNSEA2E.Creator.ErrTraitPoints');

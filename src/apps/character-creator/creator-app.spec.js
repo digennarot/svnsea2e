@@ -121,11 +121,10 @@ test('navigation refreshes choices and Arcana draws update the draft', async () 
     }
   };
 
-  await context();
-  actions.next.call(app);
   expect((await context()).stepId).toBe('nation');
   change({ nation: 'ussura' });
   change({ nationTrait: 'wits' });
+  actions.next.call(app);
   actions.next.call(app);
   expect((await context()).stepId).toBe('traits');
   expect((await step()).rows.find((row) => row.key === 'wits').total).toBe(3);
@@ -136,7 +135,7 @@ test('navigation refreshes choices and Arcana draws update the draft', async () 
   toggle('bg.ussura');
   toggle('bg.base');
 
-  actions.goto.call(app, {}, { dataset: { step: '1' } });
+  actions.goto.call(app, {}, { dataset: { step: '0' } });
   change({ nation: 'eisen' });
   let ctx = await context();
   expect(ctx.draft.nationTrait).toBe('');
@@ -144,6 +143,7 @@ test('navigation refreshes choices and Arcana draws update the draft', async () 
   expect(ctx.traits.wits).toBe(2);
   expect(ctx.skills.aim).toBe(0);
   change({ nationTrait: 'brawn' });
+  actions.next.call(app);
   actions.next.call(app);
   expect((await step()).rows.find((row) => row.key === 'brawn').total).toBe(3);
   actions.next.call(app);
@@ -154,8 +154,9 @@ test('navigation refreshes choices and Arcana draws update the draft', async () 
     .filter((file) => file.endsWith('.json'))
     .map((file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')))
     .map((doc) => ({ ...doc, uuid: `pack.${doc._id}` }));
-  actions.goto.call(app, {}, { dataset: { step: '1' } });
+  actions.goto.call(app, {}, { dataset: { step: '0' } });
   change({ nation: 'sarmatia' });
+  actions.next.call(app);
   actions.next.call(app);
   actions.next.call(app);
   const choices = (await step()).backgrounds;
