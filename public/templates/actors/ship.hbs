@@ -63,6 +63,7 @@
     <a class="item" data-tab="features">
       <h2>{{localize "SVNSEA2E.Features"}}</h2>
     </a>
+    {{#if naval1eOn}}<a class="item" data-tab="naval1e"><h2>{{localize "SVNSEA2E.Naval1e.Tab"}}</h2></a>{{/if}}
   </nav>
 
   {{!-- Sheet Body --}}
@@ -130,5 +131,75 @@
       {{/each}}
       </ol>
     </div>
+    {{#if naval1eOn}}
+    <div class="tab naval1e" data-group="primary" data-tab="naval1e">
+      <h3>{{localize "SVNSEA2E.Naval1e.Traits"}}</h3>
+      <div class="grid grid-5col">
+        {{#each n1eTraits as |t|}}<label>{{localize t.label}} <input type="number" name="system.naval1e.traits.{{t.key}}" value="{{t.value}}" min="1" max="5" step="1" class="twodigit" /></label>{{/each}}
+      </div>
+      <p>{{localize "SVNSEA2E.Naval1e.HeroPoints"}} <input type="number" name="system.naval1e.heroPoints.value" value="{{n1e.heroPoints.value}}" min="0" max="{{n1e.heroPoints.max}}" step="1" class="twodigit" /> / {{n1e.heroPoints.max}}
+        · {{localize "SVNSEA2E.Naval1e.ChaseCannons"}}: {{n1e.derived.chaseCannons}}
+        · {{localize "SVNSEA2E.Naval1e.ShortRange"}}: {{n1e.derived.shortRangeCannons}}
+        · {{localize "SVNSEA2E.Naval1e.LongRange"}}: {{n1e.derived.longRangeCannons}}
+        {{#if n1e.derived.canDoubleFire}}· {{localize "SVNSEA2E.Naval1e.Mod.allowDoubleFire"}}{{/if}}</p>
+
+      <h3>{{localize "SVNSEA2E.Naval1e.CrewAllocation"}} ({{n1e.derived.crewAllocated}} / {{n1e.derived.crewCapacity}})</h3>
+      {{#unless n1e.derived.crewAllocationValid}}<p class="ship-damaged" role="alert"><i class="fas fa-triangle-exclamation"></i> {{localize "SVNSEA2E.Naval1e.CrewOver"}}</p>{{/unless}}
+      <div class="grid grid-4col">
+        {{#each n1eStations as |s|}}<label>{{localize s.label}} <input type="number" name="system.naval1e.crewAllocation.{{s.key}}" value="{{s.value}}" min="0" step="1" class="twodigit" /></label>{{/each}}
+      </div>
+      <label><input type="checkbox" name="system.naval1e.crewAllocation.reassignedThisRound" {{checked n1e.crewAllocation.reassignedThisRound}} /> {{localize "SVNSEA2E.Naval1e.Reassigned"}}</label>
+      <p>{{localize "SVNSEA2E.Naval1e.BoardingStrength"}}: {{n1e.derived.boardingStrength}}{{#each n1e.derived.boardingDefense}} · {{this}}{{/each}}</p>
+
+      <h3>{{localize "SVNSEA2E.Naval1e.Damage"}}</h3>
+      {{#if n1e.derived.isHulled}}<p class="ship-sunk" role="status"><i class="fas fa-water"></i> {{localize "SVNSEA2E.Naval1e.Hulled"}}</p>{{/if}}
+      <div class="grid grid-3col">
+        <span>{{localize "SVNSEA2E.Naval1e.Trait.hull"}}: <label>{{localize "SVNSEA2E.Hits"}} <input type="number" name="system.naval1e.damage.hull.hits" value="{{n1e.damage.hull.hits}}" min="0" step="1" class="twodigit" /></label>
+          <label>{{localize "SVNSEA2E.Naval1e.Structural"}} <input type="number" name="system.naval1e.damage.hull.structuralDamage" value="{{n1e.damage.hull.structuralDamage}}" min="0" step="1" class="twodigit" /></label></span>
+        <span>{{localize "SVNSEA2E.Naval1e.Trait.sails"}}: <label>{{localize "SVNSEA2E.Hits"}} <input type="number" name="system.naval1e.damage.sails.hits" value="{{n1e.damage.sails.hits}}" min="0" step="1" class="twodigit" /></label>
+          <label>{{localize "SVNSEA2E.Naval1e.LostPoints"}} <input type="number" name="system.naval1e.damage.sails.lostPoints" value="{{n1e.damage.sails.lostPoints}}" min="0" step="1" class="twodigit" /></label></span>
+        <span>{{localize "SVNSEA2E.Naval1e.Trait.crew"}}: <label>{{localize "SVNSEA2E.Hits"}} <input type="number" name="system.naval1e.damage.crew.hits" value="{{n1e.damage.crew.hits}}" min="0" step="1" class="twodigit" /></label>
+          <label>{{localize "SVNSEA2E.Naval1e.LostPoints"}} <input type="number" name="system.naval1e.damage.crew.lostPoints" value="{{n1e.damage.crew.lostPoints}}" min="0" step="1" class="twodigit" /></label></span>
+      </div>
+      <div class="flexrow"><h4>{{localize "SVNSEA2E.Naval1e.Fires"}}</h4>
+        {{#if editable}}<a class="item-control" data-action="fireAdd" title="{{localize 'SVNSEA2E.Add'}}"><i class="fas fa-plus"></i> {{localize "SVNSEA2E.Add"}}</a>{{/if}}</div>
+      <ol class="items-list">
+        {{#each n1e.damage.fires as |f i|}}
+        <li class="flexrow">
+          <input type="hidden" name="system.naval1e.damage.fires.{{i}}.id" value="{{f.id}}" />
+          <input type="text" name="system.naval1e.damage.fires.{{i}}.location" value="{{f.location}}" placeholder="{{localize 'SVNSEA2E.Naval1e.FireLocation'}}" />
+          <label>{{localize "SVNSEA2E.Naval1e.FireIntensity"}} <input type="number" name="system.naval1e.damage.fires.{{i}}.intensity" value="{{f.intensity}}" min="0" step="1" class="twodigit" /></label>
+          {{#if @root.editable}}<a class="item-control" data-action="fireDelete" data-id="{{f.id}}" title="{{localize 'SVNSEA2E.Delete'}}"><i class="fas fa-trash"></i></a>{{/if}}
+        </li>
+        {{/each}}
+      </ol>
+
+      <h3>{{localize "SVNSEA2E.Naval1e.Navigation"}}</h3>
+      <div class="grid grid-3col">
+        <label><input type="checkbox" name="system.naval1e.navigation.weatherGage" {{checked n1e.navigation.weatherGage}} /> {{localize "SVNSEA2E.Naval1e.WeatherGage"}}</label>
+        <label>{{localize "SVNSEA2E.Naval1e.Distance"}} <input type="number" name="system.naval1e.navigation.distanceRaises" value="{{n1e.navigation.distanceRaises}}" min="0" step="1" class="twodigit" /></label>
+        <label>{{localize "SVNSEA2E.Naval1e.Ammo.Label"}} <select name="system.naval1e.navigation.loadedAmmo">{{selectOptions n1eAmmo selected=n1e.navigation.loadedAmmo localize=true}}</select></label>
+      </div>
+
+      <ol class="items-list">
+        <li class="flexrow item-header">
+          <h3 class="item-name flexrow">{{localize "SVNSEA2E.ShipRig"}}</h3>
+          <div class="item-controls">
+            <a class="item-control item-create" data-action="itemCreate" title="{{localize 'SVNSEA2E.Add'}}" data-type="shiprig"><i class="fas fa-plus"></i> {{localize "SVNSEA2E.Add"}}</a>
+          </div>
+        </li>
+        {{#each rigs as |item id|}}
+        <li class="item flexrow" data-item-id="{{item._id}}">
+          <div class="item-image"><img src="{{item.img}}" title="{{item.name}}" /></div>
+          <h4 class="item-name" data-action="itemSummary">{{item.name}}</h4>
+          <div class="item-controls">
+            <a class="item-control item-edit" data-action="itemEdit" title="{{item.editlabel}}"><i class="fas fa-edit"></i></a>
+            <a class="item-control item-delete" data-action="itemDelete" title="{{item.deletelabel}}"><i class="fas fa-trash"></i></a>
+          </div>
+        </li>
+        {{/each}}
+      </ol>
+    </div>
+    {{/if}}
   </section>
 </div>

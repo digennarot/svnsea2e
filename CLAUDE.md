@@ -17,6 +17,13 @@ Le regole navali sono implementate **nativamente** nel sistema. Non si integra `
 - **Ruoli a bordo** (Capitano, Nostromo, Cannoniere…): sono solo narrativi. Gli Eroi tirano con i propri Tratti e Abilità.
 - **Origini, Background e Avventure:** sono bonus situazionali che decide il GM (dadi bonus, Ricchezza, Carico). Sono automatizzati solo la traccia (Castille, Battaglia Famosa) e il +1 delle Avventure di combattimento, come opzione nel dialogo della Ciurma.
 
+### Livello opzionale 1e (eccezione voluta dall'utente)
+- Impostazione del mondo `naval1e` (spenta per default, solo GM, richiede ricarica). Spenta, il sistema resta puro 2e.
+- Dati in `system.naval1e` della nave (Tratti, allocazione dell'equipaggio, danni per zona, incendi, navigazione, Punti Eroe della nave), modificatori 1e sulle Avventure della Nave, tipo oggetto `shiprig`.
+- Regole pure in `src/actor/naval1e.js` (+ `naval1e.spec.js`). Non legge e non modifica la traccia 2e, le Ciurme, l'HUD o l'iniziativa.
+- I valori dei Vantaggi e delle velature li inserisce il GM: il codice non ha numeri del manuale 1e.
+- Tutto il resto di questo file vale per il 2e. Non estendere il livello 1e senza che l'utente lo chieda.
+
 ### Dove sta il codice
 - **Regole pure** in `src/actor/rules.js`: `shipTrack`, `shipDerived`, `shipHitsUpdate`, `crewWoundsUpdate`.
 - **Modello** in `src/actor/models/shipModel.js`: `wounds` = Colpi, `dwounds` = Colpi Critici, più `crews` e `sunk`.

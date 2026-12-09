@@ -11,6 +11,7 @@
     <a class="item" data-tab="description">
       <h2>{{localize "SVNSEA2E.Description"}}</h2>
     </a>
+    {{#if naval1e}}<a class="item" data-tab="naval1e"><h2>{{localize "SVNSEA2E.Naval1e.Tab"}}</h2></a>{{/if}}
   </nav>
 
   {{!-- Sheet Body --}}
@@ -18,5 +19,20 @@
     <div class="tab" data-group="primary" data-tab="description">
       <prose-mirror name="system.description" value="{{description}}" toggled {{#unless editable}}disabled{{/unless}}>{{{richText description}}}</prose-mirror>
     </div>
+    {{#if naval1e}}
+    <div class="tab naval1e" data-group="primary" data-tab="naval1e">
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Cost"}}</label><input type="number" name="system.cost" value="{{system.cost}}" min="1" max="5" step="1" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Category"}}</label><input type="text" name="system.category" value="{{system.category}}" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.IsRepeatable"}}</label><input type="checkbox" name="system.isRepeatable" {{checked system.isRepeatable}} /></div>
+      <h3>{{localize "SVNSEA2E.Naval1e.Modifiers"}}</h3>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.crewCapacityMultiplier"}}</label><input type="number" name="system.modifiers.crewCapacityMultiplier" value="{{system.modifiers.crewCapacityMultiplier}}" min="0" step="0.5" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.boardingCrewBonus"}}</label><input type="number" name="system.modifiers.boardingCrewBonus" value="{{system.modifiers.boardingCrewBonus}}" min="0" step="1" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.boardingCrewMultiplier"}}</label><input type="number" name="system.modifiers.boardingCrewMultiplier" value="{{system.modifiers.boardingCrewMultiplier}}" min="0" step="0.5" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.shortRangeCannonBonus"}}</label><input type="number" name="system.modifiers.shortRangeCannonBonus" value="{{system.modifiers.shortRangeCannonBonus}}" min="0" step="1" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.longRangeCannonPenalty"}}</label><input type="number" name="system.modifiers.longRangeCannonPenalty" value="{{system.modifiers.longRangeCannonPenalty}}" min="0" step="1" /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.allowDoubleFire"}}</label><input type="checkbox" name="system.modifiers.allowDoubleFire" {{checked system.modifiers.allowDoubleFire}} /></div>
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Mod.boardingDefenseEffect"}}</label><input type="text" name="system.modifiers.boardingDefenseEffect" value="{{system.modifiers.boardingDefenseEffect}}" /></div>
+    </div>
+    {{/if}}
   </section>
 </div>

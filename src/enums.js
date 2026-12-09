@@ -21,6 +21,7 @@ export const ItemTypes = {
   SECRET_SOCIETY: 'secretsociety',
   SHIP_ADVENTURE: 'shipadventure',
   SHIP_BACKGROUND: 'shipbackground',
+  SHIP_RIG: 'shiprig',
   SORCERY: 'sorcery',
   STORY: 'story',
   VIRTUE: 'virtue',

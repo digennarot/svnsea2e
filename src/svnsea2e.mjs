@@ -23,6 +23,7 @@ import { MonsterQualityModel } from './item/models/monsterQualityModel';
 import { SchemeModel } from './item/models/schemeModel';
 import { ShipAdventureModel } from './item/models/shipAdventureModel';
 import { ShipBackgroundModel } from './item/models/shipBackgroundModel';
+import { ShipRigModel } from './item/models/shipRigModel';
 import { VirtueModel } from './item/models/virtueModel';
 import { HubrisModel } from './item/models/hubrisModel';
 import { SecretSocietyModel } from './item/models/secretSocietyModel';
@@ -48,6 +49,7 @@ import { ItemSheetSS2eScheme } from './item/sheets/scheme.js';
 import { ItemSheetSS2eSecretSociety } from './item/sheets/secretsociety.js';
 import { ItemSheetSS2eShipAdventure } from './item/sheets/shipadventure.js';
 import { ItemSheetSS2eShipBackground } from './item/sheets/shipbackground.js';
+import { ItemSheetSS2eShipRig } from './item/sheets/shiprig.js';
 import { ItemSheetSS2eSorcery } from './item/sheets/sorcery.js';
 import { ItemSheetSS2eStory } from './item/sheets/story.js';
 
@@ -131,6 +133,7 @@ Hooks.once('init', async function () {
   CONFIG.Item.dataModels[ItemTypes.SECRET_SOCIETY] = SecretSocietyModel;
   CONFIG.Item.dataModels[ItemTypes.SHIP_ADVENTURE] = ShipAdventureModel;
   CONFIG.Item.dataModels[ItemTypes.SHIP_BACKGROUND] = ShipBackgroundModel;
+  CONFIG.Item.dataModels[ItemTypes.SHIP_RIG] = ShipRigModel;
   CONFIG.Item.dataModels[ItemTypes.VIRTUE] = VirtueModel;
   CONFIG.Item.dataModels[ItemTypes.HUBRIS] = HubrisModel;
   CONFIG.Item.dataModels[ItemTypes.SORCERY] = SorceryModel;
@@ -168,6 +171,7 @@ Hooks.once('init', async function () {
     [Item, ItemTypes.SECRET_SOCIETY, ItemSheetSS2eSecretSociety],
     [Item, ItemTypes.SHIP_ADVENTURE, ItemSheetSS2eShipAdventure],
     [Item, ItemTypes.SHIP_BACKGROUND, ItemSheetSS2eShipBackground],
+    [Item, ItemTypes.SHIP_RIG, ItemSheetSS2eShipRig],
     [Item, ItemTypes.SORCERY, ItemSheetSS2eSorcery],
     [Item, ItemTypes.STORY, ItemSheetSS2eStory],
     [Item, ItemTypes.VIRTUE, ItemSheetSS2eVirtue],

@@ -2,6 +2,7 @@ import ActorSheetSS2e, { editable } from './base.js';
 import { getItems } from '../../helpers.js';
 import { crewAttack } from '../../wounds-chat.js';
 import { shipOriginKey, shipOriginLabels } from '../rules.js';
+import { NAVAL1E_AMMO, NAVAL1E_STATIONS, NAVAL1E_TRAITS } from '../naval1e.js';
 
 /** Ships whose crew list is being saved: a click in that time would copy the old list and drop the new change. */
 const savingCrews = new Set();
@@ -48,6 +49,8 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
       crewDelete: ActorSheetSS2eShip.#onCrewDelete,
       crewRemove: editable('_onRemoveFromCrew'),
       crewAct: ActorSheetSS2eShip.#onCrewAct,
+      fireAdd: ActorSheetSS2eShip.#onFireAdd,
+      fireDelete: ActorSheetSS2eShip.#onFireDelete,
     },
   };
 
@@ -64,6 +67,18 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
   static #onCrewDelete(event, target) {
     if (!this.isEditable) return;
     return changeCrews(this.actor, (crews) => crews.filter((_, i) => i !== Number(target.dataset.index)));
+  }
+
+  static #onFireAdd() {
+    if (!this.isEditable) return;
+    const fires = this.actor.system.toObject().naval1e.damage.fires;
+    return this.actor.update({ 'system.naval1e.damage.fires': [...fires, { id: foundry.utils.randomID(), location: '', intensity: 1 }] });
+  }
+
+  static #onFireDelete(event, target) {
+    if (!this.isEditable) return;
+    const fires = this.actor.system.toObject().naval1e.damage.fires;
+    return this.actor.update({ 'system.naval1e.damage.fires': fires.filter((f) => f.id !== target.dataset.id) });
   }
 
   static PARTS = { sheet: { template: 'systems/svnsea2e/templates/actors/ship.hbs' } };
@@ -95,6 +110,15 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
     const origins = CONFIG.SVNSEA2E.shipOrigins;
     sheetData.shipOrigins = Object.values(origins);
     const key = shipOriginKey(actorData.origin, shipOriginLabels(origins, (text) => game.i18n.localize(text)));
+    sheetData.naval1eOn = game.settings.get('svnsea2e', 'naval1e');
+    if (sheetData.naval1eOn) {
+      const n = actorData.naval1e;
+      sheetData.n1e = n;
+      sheetData.rigs = getItems(data, 'shiprig');
+      sheetData.n1eTraits = NAVAL1E_TRAITS.map((t) => ({ key: t, label: `SVNSEA2E.Naval1e.Trait.${t}`, value: n.traits[t] }));
+      sheetData.n1eStations = NAVAL1E_STATIONS.map((s) => ({ key: s, label: `SVNSEA2E.Naval1e.Station.${s}`, value: n.crewAllocation[s] }));
+      sheetData.n1eAmmo = Object.fromEntries(NAVAL1E_AMMO.map((a) => [a, `SVNSEA2E.Naval1e.Ammo.${a}`]));
+    }
     sheetData.originHint = key ? game.i18n.localize(`SVNSEA2E.ShipOriginHint.${key}`) : '';
   }
 

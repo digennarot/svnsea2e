@@ -27,6 +27,8 @@ Questa regola vale per ogni agente ECC che lavora su questa repository (`archite
 
 ## 2. Meccaniche 7th Sea 2e, non 1e
 
+**Eccezione:** il livello opzionale 1e dietro l'impostazione `naval1e` (vedi `CLAUDE.md`) può avere Tratti della nave, danni per zona, incendi, distanza, vento e Punti Eroe della nave, solo in `system.naval1e`, `src/actor/naval1e.js` e nel tipo `shiprig`. Tutto ciò che segue resta valido per il 2e.
+
 - **Niente 1e:** niente Roll & Keep, nessun TN, nessun `XkY`.
 - **Tiro:** un pool di `Xd10` con X = Tratto + Abilità + bonus (`computePool`). I dadi si raggruppano in somme:
   - una somma di **10** vale 1 Incremento;

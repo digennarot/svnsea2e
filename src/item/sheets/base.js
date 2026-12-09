@@ -2,6 +2,7 @@ import { SVNSEA2E } from '../../config.js';
 import SkillSelector from '../../apps/skill-selector.js';
 import AdvantageSelector from '../../apps/advantage-selector.js';
 import { getAllPackAdvantages } from '../../helpers.js';
+import { NAVAL1E_MANEUVERS, NAVAL1E_RIGS } from '../../actor/naval1e.js';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -97,6 +98,11 @@ export class ItemSheetSS2e extends HandlebarsApplicationMixin(
       sheetData.actsDone = itemData.actsDone;
     } else if (item.type === 'artifact') {
       sheetData.artifactType = itemData.artifactType;
+    } else if (item.type === 'shipadventure' || item.type === 'shiprig') {
+      sheetData.system = itemData;
+      sheetData.naval1e = game.settings.get('svnsea2e', 'naval1e');
+      sheetData.rigTypes = Object.fromEntries(NAVAL1E_RIGS.map((r) => [r, `SVNSEA2E.Naval1e.Rig.${r}`]));
+      sheetData.maneuvers = NAVAL1E_MANEUVERS.map((m) => ({ key: m, label: `SVNSEA2E.Naval1e.Maneuver.${m}`, value: itemData.maneuvers?.[m] }));
     }
     return Object.assign(context, sheetData);
   }

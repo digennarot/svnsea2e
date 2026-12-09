@@ -42,6 +42,18 @@ export const registerSystemSettings = function () {
     type: Boolean,
     default: false,
   });
+
+  // Optional 7th Sea 1e naval layer: ship Traits, Damage, Navigation, Rigs. Off by default: the 2e rules stand alone
+  game.settings.register('svnsea2e', 'naval1e', {
+    name: 'SVNSEA2E.Settings.Naval1e.Name',
+    hint: 'SVNSEA2E.Settings.Naval1e.Hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    requiresReload: true,
+    type: Boolean,
+    default: false,
+  });
 };
 
 export const OFFICIAL_PACKS = ['eroi-malvagi', 'theah-v1-actors', 'theah-v1-items', 'theah-v2-actors', 'theah-v2-items'];
