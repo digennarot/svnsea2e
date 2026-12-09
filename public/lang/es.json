@@ -459,6 +459,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Habilidades clave",
   "SVNSEA2E.Creator.Guide.advantages": "Ventajas recomendadas",
   "SVNSEA2E.Creator.Progress": "{done} de {total} pasos listos",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "¿Sustituir Rasgos, Habilidades, Trasfondos y Ventajas del borrador por la construcción sugerida? El nombre, el concepto, los Arcanos, la historia y los idiomas se mantienen.",
   "SVNSEA2E.Creator.Restart": "Empezar de nuevo",
   "SVNSEA2E.Creator.RestartConfirm": "¿Descartar el borrador y crear el héroe desde cero?",
   "SVNSEA2E.Creator.Resumed": "Borrador sin terminar recuperado.",

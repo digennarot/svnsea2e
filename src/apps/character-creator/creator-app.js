@@ -25,7 +25,7 @@ import {
 } from './rules.js';
 import { applyBuild, buildCatalog, buildItemData } from './catalog.js';
 import { storyRewardContext } from './story-rules.js';
-import { ARCHETYPE_IDS, ARCHETYPE_TEXT, archetypeGuide } from './suggest.js';
+import { ARCHETYPE_IDS, ARCHETYPE_TEXT, archetypeGuide, suggest } from './suggest.js';
 import { drawDistinct } from '../../card/sorte-deck-logic.js';
 import sorteManifest from '../../card/sorte-manifest.json';
 
@@ -73,6 +73,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
       dec: CharacterCreatorApp.#onStep,
       toggle: CharacterCreatorApp.#onToggle,
       drawArcana: CharacterCreatorApp.#onDrawArcana,
+      useSuggestion: CharacterCreatorApp.#onUseSuggestion,
       finalize: CharacterCreatorApp.#onFinalize,
       restart: CharacterCreatorApp.#onRestart,
     },
@@ -183,6 +184,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
     switch (STEPS[draft.step]) {
       case 'concept':
         return {
+          archetypeChosen: !!draft.archetype,
           archetypes: [
             { id: '', name: loc('SVNSEA2E.Creator.ArchetypeNone'), desc: loc('SVNSEA2E.Creator.ArchetypeFree'), checked: !draft.archetype },
             ...ARCHETYPE_IDS.map((id) => ({
@@ -456,6 +458,26 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
       if (list.includes(key)) list.splice(list.indexOf(key), 1);
       else if (field !== 'backgrounds' || list.length < 2) list.push(key);
     });
+  }
+
+  /** Fill the Traits, Skills, Backgrounds and Advantages with the suggested build for the chosen archetype. */
+  static async #onUseSuggestion() {
+    const { archetype, nation } = this.#draft;
+    if (!archetype) return;
+    const suggestion = suggest({ nation, archetype, catalog: this.#catalog });
+    if (suggestion.blockingErrors.length) {
+      ui.notifications.warn(suggestion.blockingErrors.map((k) => loc(k)).join(' '));
+      return;
+    }
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: loc('SVNSEA2E.Suggest.Button') },
+      content: `<p>${loc('SVNSEA2E.Creator.UseSuggestionConfirm')}</p>`,
+    });
+    if (!confirmed) return;
+    const { traitPoints, nationTrait, backgrounds, skillPoints, advantages, swaps } = suggestion.draft;
+    return this.#commit((draft) => Object.assign(draft, {
+      traitPoints, nationTrait, backgrounds, skillPoints, advantages, swaps,
+    }));
   }
 
   /** Throw the draft away (after a confirmation): a new hero starts from scratch. */

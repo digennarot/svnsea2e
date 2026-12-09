@@ -563,6 +563,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Abilità chiave",
   "SVNSEA2E.Creator.Guide.advantages": "Vantaggi consigliati",
   "SVNSEA2E.Creator.Progress": "{done} passi su {total} pronti",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "Sostituire Tratti, Abilità, Background e Vantaggi della bozza con il build suggerito? Nome, concept, Arcani, storia e lingue restano.",
   "SVNSEA2E.Creator.Restart": "Ricomincia",
   "SVNSEA2E.Creator.RestartConfirm": "Eliminare la bozza e ricominciare l’Eroe da zero?",
   "SVNSEA2E.Creator.Resumed": "Bozza non finita ripresa.",

@@ -459,6 +459,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Perícias-chave",
   "SVNSEA2E.Creator.Guide.advantages": "Vantagens recomendadas",
   "SVNSEA2E.Creator.Progress": "{done} de {total} etapas prontas",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "Substituir Traços, Habilidades, Antecedentes e Vantagens do rascunho pela construção sugerida? Nome, conceito, Arcanos, história e idiomas permanecem.",
   "SVNSEA2E.Creator.Restart": "Recomeçar",
   "SVNSEA2E.Creator.RestartConfirm": "Descartar o rascunho e criar o herói do zero?",
   "SVNSEA2E.Creator.Resumed": "Rascunho inacabado retomado.",

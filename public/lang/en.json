@@ -572,6 +572,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Key skills",
   "SVNSEA2E.Creator.Guide.advantages": "Suggested advantages",
   "SVNSEA2E.Creator.Progress": "{done} of {total} steps ready",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "Replace the draft’s Traits, Skills, Backgrounds and Advantages with the suggested build? Name, concept, Arcana, story and languages stay.",
   "SVNSEA2E.Creator.Restart": "Start over",
   "SVNSEA2E.Creator.RestartConfirm": "Discard the draft and start a new hero from scratch?",
   "SVNSEA2E.Creator.Resumed": "Unfinished draft resumed.",
