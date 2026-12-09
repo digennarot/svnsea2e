@@ -1,6 +1,13 @@
 ## Battaglie Navali (Manuale Base, cap. 07 Navigazione)
 
-Le regole navali sono implementate **nativamente** nel sistema. Non si integra `causodes-shipcombat-core`, che è un motore di combattimento spaziale (d100, scudi, power cores) con licenza GPL-3.0. Il manuale vince su qualsiasi altra fonte: non aggiungere meccaniche che il cap. 07 non ha.
+Le regole navali sono implementate **nativamente** nel sistema. Il manuale vince su qualsiasi altra fonte: non aggiungere meccaniche che il cap. 07 non ha. L'unica eccezione è la modalità opzionale `causodes` (vedi sotto), isolata dal codice nativo.
+
+### Modalità opzionale `causodes` (eccezione voluta dall'utente)
+- L'impostazione del mondo `navalSystemMode` può valere `"native"` (default) o `"causodes"`. È solo per il GM e richiede la ricarica.
+- La modalità `causodes` è attiva solo se l'impostazione vale `"causodes"` e il modulo `causodes-shipcombat-core` è attivo. In tutti gli altri casi il sistema si comporta come se il bridge non esistesse.
+- Il bridge sta in `src/module/naval-causodes/`. Non importa e non modifica il codice navale nativo (`shipModel.js`, `rules.js`, `naval1e*.js`, `wounds-chat.js`, `combat*.js`). Il codice nativo non si rimuove.
+- Il core (GPL-3.0) si usa solo a runtime tramite `globalThis.ShipCombat._api`: non si copia e non si importa.
+- API reale, mapping 2e e regole del bridge: skill `.claude/skills/causodes-svnsea2e-adapter/SKILL.md`.
 
 ### Cosa dice il manuale
 - **Una battaglia navale è una normale Sequenza d'Azione:** Approcci, Tratto + Abilità, Incrementi (10+), iniziativa per numero di Incrementi. Non esiste un'iniziativa navale separata, né d20 o punti azione.
