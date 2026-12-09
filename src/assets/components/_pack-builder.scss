@@ -15,6 +15,9 @@
   gap: var(--ss-space-1);
   border: 1px solid var(--ss-line);
   border-radius: var(--ss-radius-sm);
+  // The list scrolls so the build button and progress stay inside the window
+  max-height: 14rem;
+  overflow-y: auto;
 }
 
 .pack-builder__pack,
