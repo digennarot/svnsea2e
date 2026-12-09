@@ -3,6 +3,16 @@
   <label class="creator-field">{{localize "SVNSEA2E.Creator.HeroName"}}
     <input type="text" name="name" value="{{draft.name}}">
   </label>
+  <fieldset class="creator-archetypes">
+    <legend>{{localize "SVNSEA2E.Creator.Archetype"}}</legend>
+    <p class="hint">{{localize "SVNSEA2E.Creator.ArchetypeHint"}}</p>
+    {{#each archetypes}}
+    <label class="creator-archetype-option">
+      <input type="radio" name="archetype" value="{{id}}" {{#if checked}}checked{{/if}}>
+      <strong>{{name}}</strong> <span>{{desc}}</span>
+    </label>
+    {{/each}}
+  </fieldset>
   <p class="hint">{{localize "SVNSEA2E.Creator.Hint.concept"}}</p>
   {{#each questions}}
   <label class="creator-field">{{label}}

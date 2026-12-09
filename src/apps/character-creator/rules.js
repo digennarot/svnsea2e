@@ -75,6 +75,7 @@ export const newDraft = () => ({
   reputation: '',
   languages: [],
   secretSociety: '',
+  archetype: '', // optional: only drives the advice shown in the creator
 });
 
 export const nationTraitsFor = (nation) => NATION_TRAITS[nation] ?? TRAITS;

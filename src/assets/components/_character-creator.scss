@@ -17,6 +17,13 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 
+  .creator-progress {
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: var(--ss-fs-sm);
+    color: var(--ss-text-muted);
+  }
+
   button {
     flex: 1 1 auto;
     width: auto;
@@ -139,19 +146,110 @@
 .creator-footer {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--ss-space-2);
+  padding-top: var(--ss-space-2);
+  border-top: 1px solid var(--ss-line);
 
   .creator-errors {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ss-space-1);
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--color-level-error, #b00);
+    font-size: var(--ss-fs-sm);
+    color: var(--ss-danger);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: var(--ss-space-2);
+    }
+  }
+
+  // "Finish first": the way out of a disabled "Crea l'Eroe", so it reads as an invitation, not an error.
+  .creator-errors button {
+    width: auto;
+    padding: var(--ss-space-1) var(--ss-space-3);
+    border: 1px solid var(--ss-gold);
+    border-radius: var(--ss-radius-sm);
+    background: var(--ss-surface-hover);
+    color: var(--ss-heading);
+    font-size: var(--ss-fs-sm);
+    box-shadow: var(--ss-shadow-1);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--ss-surface-alt);
+      outline: 2px solid var(--ss-focus);
+      outline-offset: 1px;
+    }
+
+    i {
+      color: var(--ss-gold-dk);
+    }
   }
 
   button {
     flex: 0 0 auto;
     width: auto;
+  }
+}
+
+// Optional archetype on the first step: one readable row per archetype, the chosen one outlined in gold.
+.creator-archetypes {
+  display: grid;
+  gap: var(--ss-space-1);
+  margin: 0 0 var(--ss-space-2);
+  padding: var(--ss-space-2);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-surface);
+
+  legend {
+    padding: 0 var(--ss-space-1);
+    font-family: var(--ss-font-display);
+    color: var(--ss-heading);
+  }
+
+  .hint {
+    margin: 0;
+  }
+}
+
+.creator-archetype-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ss-space-1) var(--ss-space-2);
+  align-items: baseline;
+  padding: var(--ss-space-1) var(--ss-space-2);
+  border-radius: var(--ss-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ss-surface-alt);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--ss-focus);
+    outline-offset: 1px;
+  }
+
+  &:has(input:checked) {
+    outline: 1px solid var(--ss-gold);
+    background: var(--ss-surface-hover);
+  }
+
+  span {
+    grid-column: 2;
+    font-size: var(--ss-fs-sm);
+    color: var(--ss-text-muted);
+  }
+
+  input {
+    grid-row: 1;
   }
 }
 
@@ -163,5 +261,18 @@
   .creator-summary {
     border-left: none;
     padding-left: 0;
+  }
+}
+
+// The "remaining" line of a budgeted step: spent exactly, or over budget.
+.creator-remaining {
+  &.done {
+    color: var(--ss-heading);
+    font-weight: bold;
+  }
+
+  &.over {
+    color: var(--ss-danger);
+    font-weight: bold;
   }
 }

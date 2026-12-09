@@ -1,7 +1,7 @@
 <section class="creator-step">
   <p class="hint">{{localize "SVNSEA2E.Creator.Hint.advantages"}}</p>
   {{#if free}}<p><strong>{{localize "SVNSEA2E.Creator.FreeAdvantages"}}:</strong> {{free}}</p>{{/if}}
-  <p class="creator-remaining">{{localize "SVNSEA2E.Creator.Remaining"}}: {{remaining}}</p>
+  <p class="creator-remaining {{remainingState}}">{{localize "SVNSEA2E.Creator.Remaining"}}: {{remaining}}</p>
   {{#unless rows.length}}<p class="notification warning">{{localize "SVNSEA2E.Creator.EmptyCatalog"}}</p>{{/unless}}
   <ul class="creator-rows">
     {{#each rows}}

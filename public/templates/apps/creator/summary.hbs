@@ -1,5 +1,11 @@
 <aside class="creator-summary">
   <h2>{{#if summary.name}}{{summary.name}}{{else}}{{localize "SVNSEA2E.Creator.DefaultName"}}{{/if}}</h2>
+  {{#with summary.guide}}
+  <div class="creator-archetype">
+    <h3>{{heading}}</h3>
+    {{#if items.length}}<p class="hint">{{label}}: {{#each items}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+  </div>
+  {{/with}}
   {{#if summary.nation}}<p>{{summary.nation}}</p>{{/if}}
   <dl class="creator-budgets">
     {{#each summary.budgets}}<dt>{{label}}</dt><dd>{{used}} / {{max}}</dd>{{/each}}

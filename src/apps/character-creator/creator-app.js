@@ -25,6 +25,7 @@ import {
 } from './rules.js';
 import { applyBuild, buildCatalog, buildItemData } from './catalog.js';
 import { storyRewardContext } from './story-rules.js';
+import { ARCHETYPE_IDS, ARCHETYPE_TEXT, archetypeGuide } from './suggest.js';
 import { drawDistinct } from '../../card/sorte-deck-logic.js';
 import sorteManifest from '../../card/sorte-manifest.json';
 
@@ -35,6 +36,19 @@ const questionIds = Array.from({ length: QUESTIONS }, (_, i) => `q${i + 1}`);
 // Catalog types a hero cannot be finished without, and the step that needs them. Secret societies are optional.
 const REQUIRED_CONTENT = { background: 'backgrounds', advantage: 'advantages', virtue: 'arcana', hubris: 'arcana' };
 const HERO_ARCANA = sorteManifest.cards.filter((card) => card.arcana === 'major' && card.sort < 20);
+// The unfinished draft of a new hero survives closing the window; it lives in this browser only.
+const draftKey = () => `svnsea2e.creatorDraft.${game.world?.id ?? 'world'}`;
+const loadDraft = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey()) ?? 'null');
+    return saved?.traitPoints ? { ...newDraft(), ...saved } : null;
+  } catch {
+    return null;
+  }
+};
+const clearDraft = () => localStorage.removeItem(draftKey());
+// Styling hook for the "remaining" line of a budgeted step.
+const budgetState = (left) => (left < 0 ? 'over' : left === 0 ? 'done' : '');
 
 /** A player character with no items yet can be built (or rebuilt) by the creator. */
 export const isBlankHero = (actor) =>
@@ -60,6 +74,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
       toggle: CharacterCreatorApp.#onToggle,
       drawArcana: CharacterCreatorApp.#onDrawArcana,
       finalize: CharacterCreatorApp.#onFinalize,
+      restart: CharacterCreatorApp.#onRestart,
     },
   };
 
@@ -84,7 +99,9 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
   constructor({ actor = null, ...options } = {}) {
     super(options);
     this.actor = actor;
-    this.#draft = { ...newDraft(), name: actor?.name ?? '' };
+    const saved = actor ? null : loadDraft();
+    this.#draft = saved ?? { ...newDraft(), name: actor?.name ?? '' };
+    if (saved) ui.notifications.info('SVNSEA2E.Creator.Resumed', { localize: true });
   }
 
   /** @override */
@@ -133,6 +150,10 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
           done: !context.errors[i].length && context.reachable(i),
           disabled: !context.reachable(i),
         }));
+        part.progress = loc('SVNSEA2E.Creator.Progress', {
+          done: part.steps.filter((s) => s.done).length,
+          total: STEPS.length,
+        });
         break;
       case 'step':
         Object.assign(part, this.#stepContext(context));
@@ -140,9 +161,19 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
       case 'summary':
         part.summary = this.#summaryContext(context);
         break;
-      case 'footer':
+      case 'footer': {
+        part.isNew = !this.actor;
         part.stepErrors = context.errors[context.step].map((k) => loc(k));
+        // On the last step "Crea" is disabled while an earlier step blocks it: say which one, and link to it.
+        const blocked = context.errors.flatMap((e, i) => (e.length && i !== context.step ? [i] : []));
+        if (context.isLast && blocked.length) {
+          part.blockedBy = loc('SVNSEA2E.Creator.BlockedBy', {
+            steps: blocked.map((i) => loc(`SVNSEA2E.Creator.Step.${STEPS[i]}`)).join(', '),
+          });
+          part.firstBlocked = blocked[0];
+        }
         break;
+      }
     }
     return part;
   }
@@ -152,6 +183,15 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
     switch (STEPS[draft.step]) {
       case 'concept':
         return {
+          archetypes: [
+            { id: '', name: loc('SVNSEA2E.Creator.ArchetypeNone'), desc: loc('SVNSEA2E.Creator.ArchetypeFree'), checked: !draft.archetype },
+            ...ARCHETYPE_IDS.map((id) => ({
+              id,
+              name: loc(ARCHETYPE_TEXT[id].name),
+              desc: loc(ARCHETYPE_TEXT[id].desc),
+              checked: draft.archetype === id,
+            })),
+          ],
           // Warn on the first step, not when the player gets stuck at Backgrounds.
           missingContent: [
             ...new Set(
@@ -168,6 +208,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
         };
       case 'traits':
         return {
+          remainingState: budgetState(TRAIT_POINTS - used.traits),
           remaining: TRAIT_POINTS - used.traits,
           rows: TRAITS.map((t) => ({
             key: t,
@@ -223,6 +264,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
           draft.backgrounds.map((u) => catalog.background.find((b) => b.uuid === u)).filter(Boolean),
         );
         return {
+          remainingState: budgetState(SKILL_POINTS - used.skills),
           remaining: SKILL_POINTS - used.skills,
           rows: SKILLS.map((s) => ({
             key: s,
@@ -239,6 +281,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
         const freeNames = new Set(given.free.map((a) => a.name.toLowerCase()));
         const remaining = ADVANTAGE_POINTS - used.advantages;
         return {
+          remainingState: budgetState(remaining),
           remaining,
           free: given.free.map((a) => a.name).join(', '),
           rows: catalog.advantage
@@ -283,7 +326,14 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
   #summaryContext({ draft, catalog, traits, skills, spent: used, given }) {
     const cfg = CONFIG.SVNSEA2E;
     const name = (list, uuid) => list.find((e) => e.uuid === uuid)?.name;
+    const guide = archetypeGuide(draft.archetype, STEPS[draft.step]);
+    const itemLabel = { traits: (t) => loc(cfg.traits[t]), skills: (s) => loc(cfg.skills[s]), advantages: (a) => a };
     return {
+      guide: guide && {
+        heading: loc('SVNSEA2E.Creator.Guide.Heading', { archetype: loc(ARCHETYPE_TEXT[draft.archetype].name) }),
+        label: { traits: loc('SVNSEA2E.Creator.Guide.traits'), skills: loc('SVNSEA2E.Creator.Guide.skills'), advantages: loc('SVNSEA2E.Creator.Guide.advantages') }[guide.kind] ?? '',
+        items: guide.items.map(itemLabel[guide.kind] ?? String),
+      },
       name: draft.name,
       nation: draft.nation ? loc(cfg.nations[draft.nation]) : '',
       traits: TRAITS.map((t) => ({ label: loc(cfg.traits[t]), value: traits[t] })),
@@ -308,6 +358,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
   #commit(mutate, parts) {
     mutate(this.#draft);
     this.#draft = reconcile(this.#draft, this.#catalog);
+    if (!this.actor) localStorage.setItem(draftKey(), JSON.stringify(this.#draft));
     const story = this.#draft.story;
     const reward = storyRewardContext(
       story, traitTotals(this.#draft), skillTotals(this.#draft, this.#catalog), this.#catalog, this.#draft.nation,
@@ -407,6 +458,19 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
     });
   }
 
+  /** Throw the draft away (after a confirmation): a new hero starts from scratch. */
+  static async #onRestart() {
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: loc('SVNSEA2E.Creator.Restart') },
+      content: `<p>${loc('SVNSEA2E.Creator.RestartConfirm')}</p>`,
+    });
+    if (!confirmed) return;
+    clearDraft();
+    this.#draft = { ...newDraft(), name: this.actor?.name ?? '' };
+    this.#arcanaDraws = {};
+    return this.render();
+  }
+
   static async #onFinalize() {
     if (this.#busy) return;
     // The form is client input: check the whole draft again before writing anything.
@@ -415,6 +479,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
     this.#busy = true;
     try {
       const actor = await this.#create();
+      if (!this.actor) clearDraft();
       await this.close();
       actor.sheet.render({ force: true });
     } catch (err) {

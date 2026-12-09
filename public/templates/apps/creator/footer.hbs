@@ -1,7 +1,13 @@
 <footer class="creator-footer">
   <ul class="creator-errors" aria-live="polite">
     {{#each stepErrors}}<li><i class="fa-solid fa-triangle-exclamation" inert></i> {{this}}</li>{{/each}}
+    {{#if blockedBy}}<li><button type="button" data-action="goto" data-step="{{firstBlocked}}"><i class="fa-solid fa-arrow-up-right-from-square" inert></i> {{blockedBy}}</button></li>{{/if}}
   </ul>
+  {{#if isNew}}
+  <button type="button" data-action="restart" class="creator-restart">
+    <i class="fa-solid fa-rotate-left" inert></i> {{localize "SVNSEA2E.Creator.Restart"}}
+  </button>
+  {{/if}}
   <button type="button" data-action="prev" {{#unless step}}disabled{{/unless}}>
     <i class="fa-solid fa-arrow-left" inert></i> {{localize "SVNSEA2E.Creator.Prev"}}
   </button>
