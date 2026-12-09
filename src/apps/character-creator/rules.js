@@ -9,8 +9,8 @@ import { SVNSEA2E } from '../../config.js';
 import { GLAMOR_NATIONS } from '../../helpers.js';
 
 export const STEPS = [
-  'concept',
   'nation',
+  'concept',
   'traits',
   'backgrounds',
   'skills',
@@ -209,7 +209,7 @@ export function validate(draft, catalog) {
   const traits = traitTotals(draft);
 
   if (!draft.nation || draft.nation === 'none' || !nationTraitsFor(draft.nation).includes(draft.nationTrait))
-    errors[1].push('SVNSEA2E.Creator.ErrNation');
+    errors[0].push('SVNSEA2E.Creator.ErrNation');
 
   if (
     used.traits !== TRAIT_POINTS ||
