@@ -1,4 +1,5 @@
 <nav class="creator-steps" aria-label="{{localize "SVNSEA2E.Creator.Title"}}">
+  <p class="creator-progress">{{progress}}</p>
   {{#each steps}}
   <button type="button" data-action="goto" data-step="{{index}}"
     class="{{#if active}}active{{/if}} {{#if done}}done{{/if}}"

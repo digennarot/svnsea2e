@@ -19,7 +19,7 @@ test('shows blocking errors and does not offer to apply an invalid suggestion', 
   global.game = { i18n: { localize: (key) => key, format: (key) => key } };
   global.foundry = { applications: {
     handlebars: { renderTemplate: jest.fn(async () => '') },
-    api: { DialogV2: { wait: jest.fn(async () => 'apply') } },
+    api: { DialogV2: { wait: jest.fn(async (options) => (options.buttons.some((b) => b.action === 'next') ? { archetype: 'duelist', nation: 'eisen' } : 'apply')) } },
   } };
   const actor = {
     items, system: { nation: 'eisen', traits: {}, skills: {} },
@@ -29,7 +29,7 @@ test('shows blocking errors and does not offer to apply an invalid suggestion', 
   await suggestBuild(actor);
 
   const context = foundry.applications.handlebars.renderTemplate.mock.calls[0][1];
-  const dialog = foundry.applications.api.DialogV2.wait.mock.calls[0][0];
+  const dialog = foundry.applications.api.DialogV2.wait.mock.calls.at(-1)[0];
   expect(context.blockingErrors).toContain('SVNSEA2E.Creator.ErrBackgroundNation');
   expect(dialog.buttons.map((button) => button.action)).not.toContain('apply');
   expect(actor.update).not.toHaveBeenCalled();
@@ -48,7 +48,7 @@ test('does not offer to apply when the actor already has three Backgrounds', asy
   global.game = { i18n: { localize: (key) => key, format: (key) => key } };
   global.foundry = { applications: {
     handlebars: { renderTemplate: jest.fn(async () => '') },
-    api: { DialogV2: { wait: jest.fn(async () => 'apply') } },
+    api: { DialogV2: { wait: jest.fn(async (options) => (options.buttons.some((b) => b.action === 'next') ? { archetype: 'duelist', nation: 'eisen' } : 'apply')) } },
   } };
   const actor = {
     items: backgrounds, system: { nation: 'eisen', traits: {}, skills: {} },
@@ -57,7 +57,7 @@ test('does not offer to apply when the actor already has three Backgrounds', asy
   await suggestBuild(actor);
   expect(foundry.applications.handlebars.renderTemplate.mock.calls[0][1].blockingErrors)
     .toContain('SVNSEA2E.Suggest.ErrTooManyBackgrounds');
-  expect(foundry.applications.api.DialogV2.wait.mock.calls[0][0].buttons.map((button) => button.action))
+  expect(foundry.applications.api.DialogV2.wait.mock.calls.at(-1)[0].buttons.map((button) => button.action))
     .not.toContain('apply');
   expect(actor.update).not.toHaveBeenCalled();
 });
@@ -77,7 +77,7 @@ test.each([false, true])('links restored advantages and rolls them back on updat
   global.foundry = {
     applications: {
       handlebars: { renderTemplate: jest.fn(async () => '') },
-      api: { DialogV2: { wait: jest.fn(async () => 'apply') } },
+      api: { DialogV2: { wait: jest.fn(async (options) => (options.buttons.some((b) => b.action === 'next') ? { archetype: 'duelist', nation: 'eisen' } : 'apply')) } },
     },
     utils: {
       randomID: () => 'created-id',
@@ -111,4 +111,34 @@ test.each([false, true])('links restored advantages and rolls them back on updat
   } finally {
     error.mockRestore();
   }
+});
+
+test('variants stay hidden until asked, then a new seed is offered', async () => {
+  const catalog = {
+    background: [
+      { uuid: 'bg.1', name: 'One', type: 'background', system: { nation: 'eisen', skills: [], advantages: [] } },
+      { uuid: 'bg.2', name: 'Two', type: 'background', system: { nation: 'eisen', skills: [], advantages: [] } },
+    ], advantage: [{ uuid: 'adv.1', name: 'Advantage', system: { cost: { normal: 1 } } }],
+    virtue: [], hubris: [], secretsociety: [],
+  };
+  buildCatalog.mockResolvedValue(catalog);
+  global.CONFIG = { SVNSEA2E: { nations: { eisen: 'eisen' }, traits: {}, skills: {} } };
+  global.game = { i18n: { localize: (key) => key, format: (key) => key } };
+  global.ui = { notifications: { warn: jest.fn(), info: jest.fn(), error: jest.fn() } };
+  const previews = [];
+  const choices = ['variants', 'regenerate', 'apply'];
+  global.foundry = { applications: {
+    handlebars: { renderTemplate: jest.fn(async () => '') },
+    api: { DialogV2: { wait: jest.fn(async (options) => {
+      if (options.buttons.some((b) => b.action === 'next')) return { archetype: 'duelist', nation: 'eisen' };
+      previews.push(options.buttons.map((b) => b.action));
+      return choices.shift();
+    }) } },
+  } };
+  const actor = { items: [], system: { nation: 'eisen', traits: {}, skills: {} }, update: jest.fn(), createEmbeddedDocuments: jest.fn() };
+
+  await suggestBuild(actor);
+
+  expect(previews[0]).toEqual(['apply', 'variants']);
+  expect(previews[1]).toEqual(['apply', 'regenerate']);
 });

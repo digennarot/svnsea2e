@@ -1,5 +1,5 @@
 import { applyBuild, buildCatalog, buildItemData } from './catalog.js';
-import { ARCHETYPE_IDS, SUGGEST_NATIONS, suggest, buildApplyPlan } from './suggest.js';
+import { ARCHETYPE_IDS, ARCHETYPE_TEXT, SUGGEST_NATIONS, suggest, buildApplyPlan, inferArchetype } from './suggest.js';
 import { TRAITS, SKILLS, ADVANTAGE_POINTS } from './rules.js';
 
 const loc = (key) => game.i18n.localize(key);
@@ -11,12 +11,12 @@ const ownedOf = (actor, type) =>
 
 const validNation = (nation) => (nation && nation !== 'none' && nation in CONFIG.SVNSEA2E.nations ? nation : '');
 
-/** Quick picker, only for what the sheet does not say yet: the archetype (no Backgrounds) and the nation. */
-function askBasics({ askNation, nation }) {
+/** Quick picker: the archetype (always, defaulting to the one the Backgrounds suggest) and the nation if the sheet lacks it. */
+function askBasics({ askNation, nation, defaultArchetype }) {
   const cfg = CONFIG.SVNSEA2E;
   const archetypes = ARCHETYPE_IDS.map(
-    (id, i) => `<label class="suggest-archetype"><input type="radio" name="archetype" value="${id}"${i ? '' : ' checked'}>
-      <span>${loc(`SVNSEA2E.Suggest.Archetype.${id}`)}</span></label>`,
+    (id) => `<label class="suggest-archetype"><input type="radio" name="archetype" value="${id}"${id === defaultArchetype ? ' checked' : ''}>
+      <span><strong>${loc(ARCHETYPE_TEXT[id].name)}</strong> <small>${loc(ARCHETYPE_TEXT[id].desc)}</small></span></label>`,
   ).join('');
   const nations = askNation
     ? `<div class="form-group"><label for="suggest-nation">${loc('SVNSEA2E.Nation')}</label>
@@ -50,7 +50,7 @@ function previewContext(actor, s) {
   const rows = (keys, labels, now, next) =>
     keys.map((k) => ({ label: loc(labels[k]), current: now[k]?.value ?? 0, next: next[k] })).filter((r) => r.current || r.next);
   return {
-    archetype: loc(`SVNSEA2E.Suggest.Archetype.${s.archetype}`),
+    archetype: loc(ARCHETYPE_TEXT[s.archetype].name),
     nation: s.draft.nation ? loc(cfg.nations[s.draft.nation]) : '',
     bonusTrait: s.bonusTrait ? loc(cfg.traits[s.bonusTrait]) : '',
     traits: rows(TRAITS, cfg.traits, actor.system.traits, s.traits),
@@ -64,8 +64,10 @@ function previewContext(actor, s) {
   };
 }
 
-async function preview(actor, s) {
+async function preview(actor, s, { variants }) {
   const content = await foundry.applications.handlebars.renderTemplate(T, previewContext(actor, s));
+  // Variants stay hidden until asked for, unless the build is blocked and needs another one.
+  const showRegenerate = variants || s.blockingErrors.length > 0;
   return foundry.applications.api.DialogV2.wait({
     window: { title: loc('SVNSEA2E.Suggest.Title'), icon: 'fa-solid fa-wand-magic-sparkles' },
     classes: ['svnsea2e', 'dialog', 'suggest-dialog'],
@@ -75,7 +77,9 @@ async function preview(actor, s) {
       ...(!s.blockingErrors.length
         ? [{ action: 'apply', icon: 'fa-solid fa-check', label: loc('SVNSEA2E.Suggest.Apply'), default: true }]
         : []),
-      { action: 'regenerate', icon: 'fa-solid fa-dice', label: loc('SVNSEA2E.Suggest.Regenerate'), default: !!s.blockingErrors.length },
+      ...(showRegenerate
+        ? [{ action: 'regenerate', icon: 'fa-solid fa-dice', label: loc('SVNSEA2E.Suggest.Regenerate'), default: !!s.blockingErrors.length }]
+        : [{ action: 'variants', icon: 'fa-solid fa-dice', label: loc('SVNSEA2E.Suggest.ShowVariants') }]),
     ],
     rejectClose: false,
   });
@@ -94,20 +98,31 @@ export async function suggestBuild(actor) {
   const catalog = await buildCatalog();
   const owned = { backgrounds: ownedOf(actor, 'background'), advantages: ownedOf(actor, 'advantage') };
   let nation = validNation(actor.system.nation);
-  let archetype;
-  if (!nation || !owned.backgrounds.length) {
-    const basics = await askBasics({ askNation: !nation, nation });
-    if (!basics) return;
-    ({ archetype, nation } = basics);
-  }
+  const basics = await askBasics({
+    askNation: !nation,
+    nation,
+    defaultArchetype: owned.backgrounds.length ? inferArchetype(owned.backgrounds.slice(0, 2)) : undefined,
+  });
+  if (!basics) return;
+  const { archetype } = basics;
+  ({ nation } = basics);
   const setNation = !validNation(actor.system.nation);
   if (!catalog.background.length || !catalog.advantage.length)
     ui.notifications.warn(loc('SVNSEA2E.Suggest.WarnNoContent'));
 
-  for (let seed = 0; ; seed++) {
+  let seed = 0;
+  let variants = false;
+  for (;;) {
     const suggestion = suggest({ nation, archetype, seed, catalog, owned });
-    const choice = await preview(actor, suggestion);
-    if (choice === 'regenerate') continue;
+    const choice = await preview(actor, suggestion, { variants });
+    if (choice === 'variants') {
+      variants = true;
+      continue;
+    }
+    if (choice === 'regenerate') {
+      seed += 1;
+      continue;
+    }
     if (choice !== 'apply' || suggestion.blockingErrors.length) return;
     try {
       await applySuggestion(actor, suggestion, owned, setNation);

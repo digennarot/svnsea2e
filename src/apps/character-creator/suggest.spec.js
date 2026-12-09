@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { validate, SKILL_CAP, SKILL_POINTS, ADVANTAGE_POINTS, TRAITS, SKILLS } from './rules';
-import { suggest, buildApplyPlan, ARCHETYPE_IDS, SUGGEST_NATIONS, SUGGEST_TRAIT_MAX } from './suggest';
+import { suggest, buildApplyPlan, archetypeGuide, ARCHETYPE_IDS, SUGGEST_NATIONS, SUGGEST_TRAIT_MAX } from './suggest';
 
 const loadPack = (dir, type) => {
   const root = path.join(__dirname, '../../packs', dir);
@@ -49,6 +49,17 @@ describe('suggest', () => {
     expect(pick(0)).toBe(pick(0));
     expect(pick(3)).toBe(pick(3));
     expect(new Set([0, 1, 2, 3, 4].map(pick)).size).toBeGreaterThan(1);
+  });
+
+  test.each(ARCHETYPE_IDS)('the %s build is fixed: seed 0 ignores Math.random', (archetype) => {
+    const pick = () => JSON.stringify(suggest({ nation: 'montaigne', archetype, seed: 0, catalog }).draft);
+    const spy = jest.spyOn(Math, 'random');
+    spy.mockReturnValue(0.1);
+    const first = pick();
+    spy.mockReturnValue(0.9);
+    const second = pick();
+    spy.mockRestore();
+    expect(first).toBe(second);
   });
 
   test('variants stay valid', () => {
@@ -160,5 +171,14 @@ describe('buildApplyPlan', () => {
     expect(partial.items.filter((item) => item.uuid === sorcery.uuid)).toHaveLength(1);
     expect(partial.items.find((item) => item.uuid === sorcery.uuid).changes.flags.svnsea2e.grantedByBackground)
       .toBe('existing-hexe');
+  });
+});
+
+describe('archetypeGuide', () => {
+  test('gives the archetype advice only for the steps it covers, and nothing without an archetype', () => {
+    expect(archetypeGuide('', 'traits')).toBeNull();
+    expect(archetypeGuide('duelist', 'traits').items[0]).toBe('finesse');
+    expect(archetypeGuide('duelist', 'advantages').items).toContain('Sala d\'Armi');
+    expect(archetypeGuide('duelist', 'story')).toEqual({ kind: null, items: [] });
   });
 });

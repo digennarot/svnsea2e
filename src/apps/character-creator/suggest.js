@@ -55,6 +55,23 @@ export const ARCHETYPES = {
 };
 export const ARCHETYPE_IDS = Object.keys(ARCHETYPES);
 
+// Archetype names and one-line descriptions, shared by the creator and the suggestion dialog.
+// Literal keys, so the i18n check sees every one of them.
+export const ARCHETYPE_TEXT = {
+  duelist: { name: 'SVNSEA2E.Creator.ArchName.duelist', desc: 'SVNSEA2E.Creator.ArchDesc.duelist' },
+  courtier: { name: 'SVNSEA2E.Creator.ArchName.courtier', desc: 'SVNSEA2E.Creator.ArchDesc.courtier' },
+  explorer: { name: 'SVNSEA2E.Creator.ArchName.explorer', desc: 'SVNSEA2E.Creator.ArchDesc.explorer' },
+  investigator: { name: 'SVNSEA2E.Creator.ArchName.investigator', desc: 'SVNSEA2E.Creator.ArchDesc.investigator' },
+};
+
+/** What the archetype suggests for a creation step: { kind, items } with keys or advantage names, or null. */
+export function archetypeGuide(archetype, step) {
+  const arch = ARCHETYPES[archetype];
+  if (!arch) return null;
+  const list = { traits: arch.traits, skills: arch.skills, advantages: arch.advantages }[step];
+  return list ? { kind: step, items: list } : { kind: null, items: [] };
+}
+
 // Sorcery needs the matching Background: it is only ever given by one, never bought as a filler.
 const NOT_FILLER = new Set(['stregoneria', 'sorcery', 'seidr']);
 
@@ -273,10 +290,9 @@ function completeAdvantages({ base, set, pool, nation, spec, random, seed, owned
   const unavailable = new Set([...taken, ...free.free.map((a) => key(a.name)), ...heldNames]);
   const candidates = pool.advantage.filter((a) => !unavailable.has(key(a.name)));
   const byPreference = candidates.filter((a) => prefRank(a) !== Infinity).sort((a, b) => prefRank(a) - prefRank(b));
-  const fillers = shuffled(
-    candidates.filter((a) => prefRank(a) === Infinity && !NOT_FILLER.has(key(a.name)) && !a.system?.innate),
-    random,
-  );
+  const fillerPool = candidates.filter((a) => prefRank(a) === Infinity && !NOT_FILLER.has(key(a.name)) && !a.system?.innate);
+  // Seed 0 is the proposal to reproduce exactly: catalog order, no shuffle. Only variants shuffle.
+  const fillers = seed ? shuffled(fillerPool, random) : fillerPool;
   draft.advantages = [];
   for (const adv of [...byPreference, ...fillers]) {
     const cost = advantageCost(adv, nation);

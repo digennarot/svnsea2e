@@ -4,6 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import { buildCatalog } from './catalog.js';
 import { SVNSEA2E } from '../../config.js';
+
+// The browser draft store: the spec runs in Node, which has no localStorage.
+global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 import { buildPayload } from './rules.js';
 import manifest from '../../card/sorte-manifest.json';
 
