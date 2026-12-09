@@ -12,6 +12,11 @@
       <strong>{{name}}</strong> <span>{{desc}}</span>
     </label>
     {{/each}}
+    {{#if archetypeChosen}}
+    <button type="button" data-action="useSuggestion">
+      <i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "SVNSEA2E.Suggest.Button"}}
+    </button>
+    {{/if}}
   </fieldset>
   <p class="hint">{{localize "SVNSEA2E.Creator.Hint.concept"}}</p>
   {{#each questions}}

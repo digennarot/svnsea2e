@@ -450,6 +450,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Schlüsselfertigkeiten",
   "SVNSEA2E.Creator.Guide.advantages": "Empfohlene Vorteile",
   "SVNSEA2E.Creator.Progress": "{done} von {total} Schritten bereit",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "Die Eigenschaften, Fertigkeiten, Hintergründe und Vorteile des Entwurfs durch den vorgeschlagenen Aufbau ersetzen? Name, Konzept, Arkana, Geschichte und Sprachen bleiben.",
   "SVNSEA2E.Creator.Restart": "Neu beginnen",
   "SVNSEA2E.Creator.RestartConfirm": "Entwurf verwerfen und den Helden von vorn beginnen?",
   "SVNSEA2E.Creator.Resumed": "Unvollendeter Entwurf wiederhergestellt.",

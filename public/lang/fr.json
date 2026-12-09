@@ -458,6 +458,7 @@
   "SVNSEA2E.Creator.Guide.skills": "Compétences clés",
   "SVNSEA2E.Creator.Guide.advantages": "Avantages conseillés",
   "SVNSEA2E.Creator.Progress": "{done} étapes sur {total} prêtes",
+  "SVNSEA2E.Creator.UseSuggestionConfirm": "Remplacer les Traits, Compétences, Arrière-plans et Avantages du brouillon par la construction suggérée ? Le nom, le concept, les Arcanes, l’histoire et les langues restent.",
   "SVNSEA2E.Creator.Restart": "Recommencer",
   "SVNSEA2E.Creator.RestartConfirm": "Abandonner le brouillon et recommencer le héros de zéro ?",
   "SVNSEA2E.Creator.Resumed": "Brouillon inachevé repris.",
