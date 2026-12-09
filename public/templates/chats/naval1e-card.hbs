@@ -1,0 +1,20 @@
+<div class="svnsea2e-wounds naval1e-card">
+  {{#if volley}}
+    <h4>{{localize "SVNSEA2E.Naval1e.Card.Volley" attacker=attacker defender=defender target=target}}</h4>
+    <p>{{localize "SVNSEA2E.Naval1e.Card.Cost" cost=cost}}</p>
+    <p>{{#each rolls}}<span class="wounds-die">{{this}}</span> {{/each}}{{#unless explodes}} · {{localize "SVNSEA2E.Naval1e.Hulled"}}{{/unless}}</p>
+    <p><strong>{{localize "SVNSEA2E.Naval1e.Card.Damage" n=damage}}</strong>{{#if doubled}} (×2){{/if}}</p>
+    {{#if critical}}<p class="ship-damaged" role="alert">{{localize "SVNSEA2E.Naval1e.Card.Critical"}}</p>{{/if}}
+    <button type="button" class="naval1e-absorb">{{localize "SVNSEA2E.Naval1e.Card.Absorb"}}</button>
+  {{/if}}
+  {{#if absorbed}}
+    <p>{{#each rolls}}<span class="wounds-die">{{this}}</span> {{/each}}{{#unless explodes}} · {{localize "SVNSEA2E.Naval1e.Hulled"}}{{/unless}}</p>
+    <h4>{{localize "SVNSEA2E.Naval1e.Card.Absorbed" defender=defender n=absorbRaises hits=hits area=area}}</h4>
+  {{/if}}
+  {{#if boarding}}
+    <h4>{{localize "SVNSEA2E.Naval1e.Card.Boarding" attacker=attacker defender=defender}}</h4>
+    <p>{{attacker}}: {{attackerStrength}} · {{defender}}: {{defenderStrength}}</p>
+    <p><strong>{{#if edgeName}}{{localize "SVNSEA2E.Naval1e.Card.Edge" name=edgeName}}{{else}}{{localize "SVNSEA2E.Naval1e.Card.NoEdge"}}{{/if}}</strong></p>
+    {{#each defenseEffects}}<p>{{this}}</p>{{/each}}
+  {{/if}}
+</div>

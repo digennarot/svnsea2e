@@ -36,6 +36,7 @@ const MODELS = {
     secretsociety: require('./item/models/secretSocietyModel').SecretSocietyModel,
     shipadventure: require('./item/models/shipAdventureModel').ShipAdventureModel,
     shipbackground: require('./item/models/shipBackgroundModel').ShipBackgroundModel,
+    shiprig: require('./item/models/shipRigModel').ShipRigModel,
     sorcery: require('./item/models/sorceryModel').SorceryModel,
     story: require('./item/models/storyModel').StoryModel,
     virtue: require('./item/models/virtueModel').VirtueModel,

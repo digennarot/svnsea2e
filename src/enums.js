@@ -8,6 +8,9 @@ export const ActorType = {
   DANGERPOINTS: 'dangerpts',
 };
 
+/** Player characters and Heroes share the Hero rules (Hero Points, the Hero wound track). */
+export const isHero = (type) => [ActorType.PLAYER, ActorType.HERO].includes(type);
+
 export const ItemTypes = {
   ADVANTAGE: 'advantage',
   ARTIFACT: 'artifact',
@@ -18,6 +21,7 @@ export const ItemTypes = {
   SECRET_SOCIETY: 'secretsociety',
   SHIP_ADVENTURE: 'shipadventure',
   SHIP_BACKGROUND: 'shipbackground',
+  SHIP_RIG: 'shiprig',
   SORCERY: 'sorcery',
   STORY: 'story',
   VIRTUE: 'virtue',

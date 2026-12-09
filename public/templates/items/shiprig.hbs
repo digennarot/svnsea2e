@@ -1,0 +1,30 @@
+<div class="{{cssClass}}" autocomplete="off">
+  <header class="sheet-header">
+    <img class="profile-img" src="{{img}}" data-action="editImage" data-edit="img" title="{{name}}" />
+    <div class="header-fields">
+    {{> "systems/svnsea2e/templates/items/parts/item-header.hbs"}}
+    </div>
+  </header>
+
+  {{!-- Sheet Tab Navigation --}}
+  <nav class="sheet-tabs tabs" data-group="primary">
+    <a class="item" data-tab="description">
+      <h2>{{localize "SVNSEA2E.Description"}}</h2>
+    </a>
+    <a class="item" data-tab="naval1e"><h2>{{localize "SVNSEA2E.Naval1e.Rig.Tab"}}</h2></a>
+  </nav>
+
+  {{!-- Sheet Body --}}
+  <section class="sheet-body">
+    <div class="tab" data-group="primary" data-tab="description">
+      <prose-mirror name="system.description" value="{{description}}" toggled {{#unless editable}}disabled{{/unless}}>{{{richText description}}}</prose-mirror>
+    </div>
+    <div class="tab naval1e" data-group="primary" data-tab="naval1e">
+      <div class="form-group"><label>{{localize "SVNSEA2E.Naval1e.Rig.Type"}}</label>
+        <select name="system.rigType">{{selectOptions rigTypes selected=system.rigType localize=true}}</select></div>
+      {{#each maneuvers as |m|}}
+      <div class="form-group"><label>{{localize m.label}}</label><input type="number" name="system.maneuvers.{{m.key}}" value="{{m.value}}" min="-5" max="5" step="1" /></div>
+      {{/each}}
+    </div>
+  </section>
+</div>

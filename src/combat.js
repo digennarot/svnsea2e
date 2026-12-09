@@ -1,4 +1,5 @@
-import { raiseAfterSpend } from './actor/rules.js';
+import { crewActed, raiseAfterSpend } from './actor/rules.js';
+import { ActorType } from './enums.js';
 import { saveFailed } from './helpers.js';
 
 /**
@@ -84,4 +85,15 @@ export function hudCombatants(combat, user) {
   if (!combat) return [];
   if (user.isGM) return combat.combatant ? [combat.combatant] : [];
   return combat.combatants.filter((c) => c.isOwner);
+}
+
+/**
+ * The Crews a ship can send into action from the HUD: those with Strength left that have not acted in `round`
+ * (roundKey), none once she is Damaged or sunk (cap. 7).
+ */
+export function hudCrews(actor, round = null) {
+  if (actor?.type !== ActorType.SHIP || actor.system.damaged || actor.system.sunk) return [];
+  return actor.system.crews.flatMap((crew, index) =>
+    crew.strength > 0 && !crewActed(actor, index, round) ? [{ index, name: crew.name }] : [],
+  );
 }

@@ -1,6 +1,13 @@
 ## Battaglie Navali (Manuale Base, cap. 07 Navigazione)
 
-Le regole navali sono implementate **nativamente** nel sistema. Non si integra `causodes-shipcombat-core`, che è un motore di combattimento spaziale (d100, scudi, power cores) con licenza GPL-3.0. Il manuale vince su qualsiasi altra fonte: non aggiungere meccaniche che il cap. 07 non ha.
+Le regole navali sono implementate **nativamente** nel sistema. Il manuale vince su qualsiasi altra fonte: non aggiungere meccaniche che il cap. 07 non ha. L'unica eccezione è la modalità opzionale `causodes` (vedi sotto), isolata dal codice nativo.
+
+### Modalità opzionale `causodes` (eccezione voluta dall'utente)
+- L'impostazione del mondo `navalSystemMode` può valere `"native"` (default) o `"causodes"`. È solo per il GM e richiede la ricarica.
+- La modalità `causodes` è attiva solo se l'impostazione vale `"causodes"` e il modulo `causodes-shipcombat-core` è attivo. In tutti gli altri casi il sistema si comporta come se il bridge non esistesse.
+- Il bridge sta in `src/module/naval-causodes/`. Non importa e non modifica il codice navale nativo (`shipModel.js`, `rules.js`, `naval1e*.js`, `wounds-chat.js`, `combat*.js`). Il codice nativo non si rimuove.
+- Il core (GPL-3.0) si usa solo a runtime tramite `globalThis.ShipCombat._api`: non si copia e non si importa.
+- API reale, mapping 2e e regole del bridge: skill `.claude/skills/causodes-svnsea2e-adapter/SKILL.md`.
 
 ### Cosa dice il manuale
 - **Una battaglia navale è una normale Sequenza d'Azione:** Approcci, Tratto + Abilità, Incrementi (10+), iniziativa per numero di Incrementi. Non esiste un'iniziativa navale separata, né d20 o punti azione.
@@ -17,6 +24,14 @@ Le regole navali sono implementate **nativamente** nel sistema. Non si integra `
 - **Ruoli a bordo** (Capitano, Nostromo, Cannoniere…): sono solo narrativi. Gli Eroi tirano con i propri Tratti e Abilità.
 - **Origini, Background e Avventure:** sono bonus situazionali che decide il GM (dadi bonus, Ricchezza, Carico). Sono automatizzati solo la traccia (Castille, Battaglia Famosa) e il +1 delle Avventure di combattimento, come opzione nel dialogo della Ciurma.
 
+### Livello opzionale 1e (eccezione voluta dall'utente)
+- Impostazione del mondo `naval1e` (spenta per default, solo GM, richiede ricarica). Spenta, il sistema resta puro 2e.
+- Dati in `system.naval1e` della nave (Tratti, allocazione dell'equipaggio, danni per zona, incendi, navigazione, Punti Eroe della nave), modificatori 1e sulle Avventure della Nave, tipo oggetto `shiprig`.
+- Regole pure in `src/actor/naval1e.js` (+ `naval1e.spec.js`). Non legge e non modifica la traccia 2e, le Ciurme, l'HUD o l'iniziativa.
+- I valori dei Vantaggi e delle velature li inserisce il GM: il codice non ha numeri del manuale 1e.
+- **Eccezione voluta dall'utente:** bordate e abbordaggio 1e hanno numeri fissi nel codice. Le regole pure stanno in `naval1e.js` (`broadsideCost`, `broadsideDice`, `isCriticalHit`, `volleyHits`, `naval1eDamageUpdate`, `boardingCheck`, `naval1eExplodes`). Il collegamento con Foundry sta in `src/actor/naval1e-combat.js` (`naval1eRoll`, `fireBattery`, `resolveBoarding`, pulsante «Assorbi» della card). Si usano da macro: `game.svnsea2e.naval1e`. Il motore dei tiri 2e (`src/roll/`) non cambia.
+- Tutto il resto di questo file vale per il 2e. Non estendere il livello 1e senza che l'utente lo chieda.
+
 ### Dove sta il codice
 - **Regole pure** in `src/actor/rules.js`: `shipTrack`, `shipDerived`, `shipHitsUpdate`, `crewWoundsUpdate`.
 - **Modello** in `src/actor/models/shipModel.js`: `wounds` = Colpi, `dwounds` = Colpi Critici, più `crews` e `sunk`.
@@ -31,6 +46,7 @@ Il sistema richiede Foundry v14 (ApplicationV2, `CONFIG.queries`, DialogV2).
 
 ### Scenario E2E Obbligatorio: Battaglie Navali (regole native 7th Sea 2e)
 - **File Target:** `tests/e2e/naval-combat.e2e.js` (Playwright usa `*.e2e.js`: il suffisso `*.spec.js` è di Jest).
+- **Esecuzione:** `npm run test:e2e -- tests/e2e/naval-combat.e2e.js`. Il mondo `svnsea2e-test` deve essere già avviato (`FOUNDRY_URL`, `FOUNDRY_PASSWORD`). Nessuno deve essere collegato come Gamemaster. Foundry serve `dist`: ricompila prima di lanciare il test.
 - **Setup Ambiente di Test (Isolato e Pulito):**
   - Creare via API Foundry (`page.evaluate`) una Scena temporanea di test (es. `Test Naval Battle Scene`), due attori Nave (`Actor` di tipo `ship`, es. *Galeone Castigliano* e *Brigantino della Fratellanza*) con relativi Token posizionati sulla scena, e almeno un Personaggio assegnato come Capitano/Cannoniere.
   - Al termine del test (`test.afterAll` / `finally`), eliminare tutti gli attori, token, combattimenti e la scena temporanea per non sporcare il mondo Foundry locale.

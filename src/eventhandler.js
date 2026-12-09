@@ -2,6 +2,7 @@ import { actorFromRef, updateInitiative } from './combat.js';
 import { ActorType } from './enums.js';
 import { isRepeatedManeuver, maneuverResult } from './actor/rules.js';
 import { saveFailed } from './helpers.js';
+import { onNaval1eAbsorbClick } from './actor/naval1e-combat.js';
 
 export function chatEventHandler() {
   // Delegated on document so it covers the chat log, its popout and chat notifications.
@@ -12,6 +13,8 @@ export function chatEventHandler() {
     if (buy) _onBuyDice(event, buy).catch(saveFailed);
     const maneuver = event.target.closest('.duel-maneuver');
     if (maneuver) _onManeuver(event, maneuver).catch(saveFailed);
+    const absorb = event.target.closest('.naval1e-absorb');
+    if (absorb) onNaval1eAbsorbClick(absorb).catch(saveFailed);
   });
 }
 

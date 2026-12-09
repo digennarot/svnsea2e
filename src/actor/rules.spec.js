@@ -13,6 +13,8 @@ import {
   shipOriginLabels,
   shipHitsUpdate,
   crewWoundsUpdate,
+  crewActed,
+  roundKey,
   spendHeroPoints,
   maneuverResult,
   takeWounds,
@@ -124,6 +126,12 @@ describe('compareInitiative', () => {
   test('no initiative goes last', () => {
     expect(order(c('a', null, 'villain'), c('b', 0, 'playercharacter'))).toEqual(['b', 'a']);
   });
+
+  test('a ship has no Raises of its own, so it follows every captain who rolled (cap. 7)', () => {
+    expect(
+      order(c('ship', null, 'ship'), c('a', 2, 'playercharacter'), c('b', 5, 'playercharacter'), c('c', 0, 'hero')),
+    ).toEqual(['b', 'a', 'c', 'ship']);
+  });
 });
 
 describe('stepCounter', () => {
@@ -217,6 +225,24 @@ describe('shipHitsUpdate', () => {
   it('does not sink on zero Hits or a Hit that only fills the track', () => {
     expect(shipHitsUpdate(ship(20, true), 0)['system.sunk']).toBeUndefined();
     expect(shipHitsUpdate(ship(19), 1)['system.sunk']).toBeUndefined();
+  });
+});
+
+describe('a Crew acts once per Round (cap. 7)', () => {
+  test('roundKey names a started fight Round, null out of one', () => {
+    expect(roundKey({ id: 'c1', round: 2, started: true })).toBe('c1:2');
+    expect(roundKey({ id: 'c1', round: 0, started: false })).toBeNull();
+    expect(roundKey(undefined)).toBeNull();
+  });
+
+  test('crewActed is true only for the Crew that acted in this same Round', () => {
+    const ship = { flags: { svnsea2e: { crewActed: { 0: 'c1:2' } } } };
+    expect(crewActed(ship, 0, 'c1:2')).toBe(true);
+    expect(crewActed(ship, 1, 'c1:2')).toBe(false);
+    expect(crewActed(ship, 0, 'c1:3')).toBe(false);
+    // Out of a fight there are no Rounds to count
+    expect(crewActed(ship, 0, null)).toBe(false);
+    expect(crewActed({}, 0, 'c1:2')).toBe(false);
   });
 });
 

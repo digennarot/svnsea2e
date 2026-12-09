@@ -23,6 +23,7 @@ import { MonsterQualityModel } from './item/models/monsterQualityModel';
 import { SchemeModel } from './item/models/schemeModel';
 import { ShipAdventureModel } from './item/models/shipAdventureModel';
 import { ShipBackgroundModel } from './item/models/shipBackgroundModel';
+import { ShipRigModel } from './item/models/shipRigModel';
 import { VirtueModel } from './item/models/virtueModel';
 import { HubrisModel } from './item/models/hubrisModel';
 import { SecretSocietyModel } from './item/models/secretSocietyModel';
@@ -48,10 +49,12 @@ import { ItemSheetSS2eScheme } from './item/sheets/scheme.js';
 import { ItemSheetSS2eSecretSociety } from './item/sheets/secretsociety.js';
 import { ItemSheetSS2eShipAdventure } from './item/sheets/shipadventure.js';
 import { ItemSheetSS2eShipBackground } from './item/sheets/shipbackground.js';
+import { ItemSheetSS2eShipRig } from './item/sheets/shiprig.js';
 import { ItemSheetSS2eSorcery } from './item/sheets/sorcery.js';
 import { ItemSheetSS2eStory } from './item/sheets/story.js';
 
 import { chatEventHandler, hideBuyDice, hideTrackerAdd } from './eventhandler.js';
+import { fireBattery, hideNaval1eAbsorb, naval1eRoll, resolveBoarding } from './actor/naval1e-combat.js';
 import { SorteCardModel } from './card/card-sorte-model.js';
 import { animateSorteReveal, hideSorteActions, postSorteDraw, registerSorteQuery, sorteChatHandler } from './card/sorte-chat.js';
 import { SorteReadingApp } from './card/sorte-reading-app.js';
@@ -65,6 +68,7 @@ import { Toolbox } from './toolbox/toolbox.js';
 import { CombatHud } from './combat-hud.js';
 import CharacterCreatorApp from './apps/character-creator/creator-app.js';
 import { MapImportApp } from './apps/map-import.js';
+import { PackBuilderApp } from './apps/pack-builder/pack-builder-app.js';
 
 
 Hooks.once('init', async function () {
@@ -81,6 +85,8 @@ Hooks.once('init', async function () {
     sorte: { postSorteDraw },
     toolbox: new Toolbox(),
     combatHud: new CombatHud(),
+    // Optional 1e naval layer: macro entry points, each refuses while the `naval1e` setting is off
+    naval1e: { fireBattery, resolveBoarding, roll: naval1eRoll },
   };
 
   /**
@@ -130,6 +136,7 @@ Hooks.once('init', async function () {
   CONFIG.Item.dataModels[ItemTypes.SECRET_SOCIETY] = SecretSocietyModel;
   CONFIG.Item.dataModels[ItemTypes.SHIP_ADVENTURE] = ShipAdventureModel;
   CONFIG.Item.dataModels[ItemTypes.SHIP_BACKGROUND] = ShipBackgroundModel;
+  CONFIG.Item.dataModels[ItemTypes.SHIP_RIG] = ShipRigModel;
   CONFIG.Item.dataModels[ItemTypes.VIRTUE] = VirtueModel;
   CONFIG.Item.dataModels[ItemTypes.HUBRIS] = HubrisModel;
   CONFIG.Item.dataModels[ItemTypes.SORCERY] = SorceryModel;
@@ -138,6 +145,15 @@ Hooks.once('init', async function () {
 
   // Register System Settings
   registerSystemSettings();
+  // Here, not in settings.js: the app needs foundry.applications at import time
+  game.settings.registerMenu('svnsea2e', 'packBuilder', {
+    name: 'SVNSEA2E.PackBuilder.Title',
+    label: 'SVNSEA2E.PackBuilder.Open',
+    hint: 'SVNSEA2E.PackBuilder.Hint',
+    icon: 'fa-solid fa-boxes-packing',
+    type: PackBuilderApp,
+    restricted: true,
+  });
 
   // Register sheet application classes
   const { DocumentSheetConfig } = foundry.applications.apps;
@@ -158,6 +174,7 @@ Hooks.once('init', async function () {
     [Item, ItemTypes.SECRET_SOCIETY, ItemSheetSS2eSecretSociety],
     [Item, ItemTypes.SHIP_ADVENTURE, ItemSheetSS2eShipAdventure],
     [Item, ItemTypes.SHIP_BACKGROUND, ItemSheetSS2eShipBackground],
+    [Item, ItemTypes.SHIP_RIG, ItemSheetSS2eShipRig],
     [Item, ItemTypes.SORCERY, ItemSheetSS2eSorcery],
     [Item, ItemTypes.STORY, ItemSheetSS2eStory],
     [Item, ItemTypes.VIRTUE, ItemSheetSS2eVirtue],
@@ -229,6 +246,10 @@ for (const hook of ['createCombat', 'updateCombat', 'deleteCombat', 'createComba
 Hooks.on('updateToken', (token, changes) => {
   if (['name', 'texture', 'actorId', 'actorLink', 'delta'].some((key) => key in changes)) refreshCombatHud();
 });
+// A fighter's own state shapes the HUD too: a ship that becomes Damaged or sinks can no longer send her Crews
+Hooks.on('updateActor', (actor) => {
+  if (game.combat?.combatants.some((c) => c.actorId === actor.id)) refreshCombatHud();
+});
 
 /* -------------------------------------------- */
 
@@ -286,6 +307,7 @@ Hooks.on('preCreateActor', setDefaultImg);
 
 Hooks.on('renderChatMessageHTML', hideBuyDice);
 Hooks.on('renderChatMessageHTML', hideTrackerAdd);
+Hooks.on('renderChatMessageHTML', hideNaval1eAbsorb);
 Hooks.on('renderChatMessageHTML', hideSorteActions);
 Hooks.on('renderChatMessageHTML', animateSorteReveal);
 Hooks.on('renderChatMessageHTML', hideWoundsControls);
@@ -374,6 +396,10 @@ Hooks.on('renderActorDirectory', (app, html) => {
 
 Hooks.on('renderSceneDirectory', (app, html) => {
   if (game.user.isGM) addDirectoryButtons(html, [['SVNSEA2E.Maps.Open', () => new MapImportApp().render({ force: true })]]);
+});
+
+Hooks.on('renderCompendiumDirectory', (app, html) => {
+  if (game.user.isGM) addDirectoryButtons(html, [['SVNSEA2E.PackBuilder.Open', () => new PackBuilderApp().render({ force: true })]]);
 });
 
 /** Full width buttons between the default header actions and the directory search box. */

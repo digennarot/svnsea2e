@@ -105,6 +105,9 @@
       "shipbackground": {
         "htmlFields": ["description"]
       },
+      "shiprig": {
+        "htmlFields": ["description"]
+      },
       "sorcery": {
         "htmlFields": ["description"]
       },
