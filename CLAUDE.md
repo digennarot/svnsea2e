@@ -22,6 +22,7 @@ Le regole navali sono implementate **nativamente** nel sistema. Non si integra `
 - Dati in `system.naval1e` della nave (Tratti, allocazione dell'equipaggio, danni per zona, incendi, navigazione, Punti Eroe della nave), modificatori 1e sulle Avventure della Nave, tipo oggetto `shiprig`.
 - Regole pure in `src/actor/naval1e.js` (+ `naval1e.spec.js`). Non legge e non modifica la traccia 2e, le Ciurme, l'HUD o l'iniziativa.
 - I valori dei Vantaggi e delle velature li inserisce il GM: il codice non ha numeri del manuale 1e.
+- **Eccezione voluta dall'utente:** bordate e abbordaggio 1e hanno numeri fissi nel codice. Le regole pure stanno in `naval1e.js` (`broadsideCost`, `broadsideDice`, `isCriticalHit`, `volleyHits`, `naval1eDamageUpdate`, `boardingCheck`, `naval1eExplodes`). Il collegamento con Foundry sta in `src/actor/naval1e-combat.js` (`naval1eRoll`, `fireBattery`, `resolveBoarding`, pulsante «Assorbi» della card). Si usano da macro: `game.svnsea2e.naval1e`. Il motore dei tiri 2e (`src/roll/`) non cambia.
 - Tutto il resto di questo file vale per il 2e. Non estendere il livello 1e senza che l'utente lo chieda.
 
 ### Dove sta il codice

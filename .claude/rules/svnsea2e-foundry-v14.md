@@ -27,7 +27,7 @@ Questa regola vale per ogni agente ECC che lavora su questa repository (`archite
 
 ## 2. Meccaniche 7th Sea 2e, non 1e
 
-**Eccezione:** il livello opzionale 1e dietro l'impostazione `naval1e` (vedi `CLAUDE.md`) può avere Tratti della nave, danni per zona, incendi, distanza, vento e Punti Eroe della nave, solo in `system.naval1e`, `src/actor/naval1e.js` e nel tipo `shiprig`. Tutto ciò che segue resta valido per il 2e.
+**Eccezione:** il livello opzionale 1e dietro l'impostazione `naval1e` (vedi `CLAUDE.md`) può avere Tratti della nave, danni per zona, incendi, distanza, vento, Punti Eroe della nave, bordate (costo in Incrementi, Crossing the T, Difesa Attiva, Colpi Critici) e abbordaggio rapido, solo in `system.naval1e`, `src/actor/naval1e.js` (regole pure), `src/actor/naval1e-combat.js` (tiri e chat card) e nel tipo `shiprig`. Lì i numeri fissi 1e sono un'eccezione voluta dall'utente. Tutto ciò che segue resta valido per il 2e.
 
 - **Niente 1e:** niente Roll & Keep, nessun TN, nessun `XkY`.
 - **Tiro:** un pool di `Xd10` con X = Tratto + Abilità + bonus (`computePool`). I dadi si raggruppano in somme:
@@ -36,7 +36,7 @@ Questa regola vale per ogni agente ECC che lavora su questa repository (`archite
   - con Abilità 5 i 10 esplodono.
 - **Riuso:** la logica dei gruppi sta già in `src/roll/` (`parseGroups`, `findBestPartition`). Riusala e non riscriverla.
 - **Punti:**
-  - i **Punti Eroe** sono degli Eroi, non della nave. Non creare un campo "Punti Eroe della nave";
+  - i **Punti Eroe** sono degli Eroi, non della nave. Non creare un campo "Punti Eroe della nave" fuori dal livello 1e;
   - i **Punti Pericolo** sono del GM (`ActorSheetSS2eDangerPts`).
 - **Battaglia navale:** è una normale Sequenza d'Azione (cap. 07):
   - Approccio, Tratto + Abilità dell'Eroe, iniziativa per Incrementi;

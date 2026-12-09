@@ -54,6 +54,7 @@ import { ItemSheetSS2eSorcery } from './item/sheets/sorcery.js';
 import { ItemSheetSS2eStory } from './item/sheets/story.js';
 
 import { chatEventHandler, hideBuyDice, hideTrackerAdd } from './eventhandler.js';
+import { fireBattery, hideNaval1eAbsorb, naval1eRoll, resolveBoarding } from './actor/naval1e-combat.js';
 import { SorteCardModel } from './card/card-sorte-model.js';
 import { animateSorteReveal, hideSorteActions, postSorteDraw, registerSorteQuery, sorteChatHandler } from './card/sorte-chat.js';
 import { SorteReadingApp } from './card/sorte-reading-app.js';
@@ -84,6 +85,8 @@ Hooks.once('init', async function () {
     sorte: { postSorteDraw },
     toolbox: new Toolbox(),
     combatHud: new CombatHud(),
+    // Optional 1e naval layer: macro entry points, each refuses while the `naval1e` setting is off
+    naval1e: { fireBattery, resolveBoarding, roll: naval1eRoll },
   };
 
   /**
@@ -304,6 +307,7 @@ Hooks.on('preCreateActor', setDefaultImg);
 
 Hooks.on('renderChatMessageHTML', hideBuyDice);
 Hooks.on('renderChatMessageHTML', hideTrackerAdd);
+Hooks.on('renderChatMessageHTML', hideNaval1eAbsorb);
 Hooks.on('renderChatMessageHTML', hideSorteActions);
 Hooks.on('renderChatMessageHTML', animateSorteReveal);
 Hooks.on('renderChatMessageHTML', hideWoundsControls);
