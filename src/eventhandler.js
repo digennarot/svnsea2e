@@ -1,7 +1,7 @@
 import { actorFromRef, updateInitiative } from './combat.js';
 import { ActorType } from './enums.js';
 import { isRepeatedManeuver, maneuverResult } from './actor/rules.js';
-import { saveFailed } from './helpers.js';
+import { saveFailed, singleFlight } from './helpers.js';
 import { onNaval1eAbsorbClick } from './actor/naval1e-combat.js';
 
 export function chatEventHandler() {
@@ -31,28 +31,26 @@ export function hideTrackerAdd(message, html) {
 }
 
 /** Message ids whose dice are being bought right now (blocks a fast second click). */
-const buying = new Set();
+const buying = singleFlight();
 
 /** The GM buys the unused dice: +1 Hero Point to the Hero and +1 Danger Point per die (cap. 4, no limit). */
 async function _onBuyDice(event, target) {
   event.preventDefault();
   if (!game.user.isGM) return;
   const message = game.messages.get(target.closest('[data-message-id]')?.dataset.messageId);
-  if (!message || message.getFlag('svnsea2e', 'diceBought') || buying.has(message.id)) return;
+  if (!message || message.getFlag('svnsea2e', 'diceBought')) return;
   const dice = Number(target.dataset.dice);
   const hero = actorFromRef(target.dataset.actor);
   const danger = game.actors.find((a) => a.type === ActorType.DANGERPOINTS);
   if (!hero) return;
-  buying.add(message.id);
-  const heroBefore = hero.system.heropts;
-  const heroAfter = heroBefore + dice;
-  let heroPaid = false;
-  try {
+  return buying(message.id, async () => {
+    const heroBefore = hero.system.heropts;
+    let heroPaid = false;
     // Mark the card first. If a save fails, the card is reopened and the Hero's Points are given back,
     // so the retry pays exactly once.
     await message.setFlag('svnsea2e', 'diceBought', true);
     try {
-      await hero.update({ 'system.heropts': heroAfter });
+      await hero.update({ 'system.heropts': heroBefore + dice });
       heroPaid = true;
       if (danger) await danger.update({ 'system.points': danger.system.points + dice });
       else ui.notifications.warn(game.i18n.localize('SVNSEA2E.NoDangerPointsActor'));
@@ -61,9 +59,7 @@ async function _onBuyDice(event, target) {
       await message.unsetFlag('svnsea2e', 'diceBought');
       throw err;
     }
-  } finally {
-    buying.delete(message.id);
-  }
+  });
 }
 
 function _onAddToInitiativeTracker(event, target) {
@@ -75,20 +71,15 @@ function _onAddToInitiativeTracker(event, target) {
   updateInitiative(actor, target.dataset.raise).catch(saveFailed);
 }
 
-/** A Maneuver button: spend the Raises, track it against repeats this Round, post the effect. */
 /** Actors whose Maneuver is being posted right now: a fast second click must see the Raises already spent. */
-const maneuvering = new Set();
+const maneuvering = singleFlight();
 
+/** A Maneuver button: spend the Raises, track it against repeats this Round, post the effect. */
 async function _onManeuver(event, target) {
   event.preventDefault();
   const actor = actorFromRef(target.dataset.actor);
-  if (!actor?.isOwner || maneuvering.has(actor.id)) return;
-  maneuvering.add(actor.id);
-  try {
-    await performManeuver(actor, target.dataset.maneuver);
-  } finally {
-    maneuvering.delete(actor.id);
-  }
+  if (!actor?.isOwner) return;
+  return maneuvering(actor.id, () => performManeuver(actor, target.dataset.maneuver));
 }
 
 async function performManeuver(actor, key) {

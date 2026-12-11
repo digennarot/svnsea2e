@@ -1,4 +1,4 @@
-import { cleanRichText, woundBox } from './helpers';
+import { cleanRichText, singleFlight, woundBox } from './helpers';
 
 describe('cleanRichText without a browser DOM (escapes everything)', () => {
   it('turns markup into plain text, so no tag or handler survives', () => {
@@ -37,5 +37,26 @@ describe('woundBox', () => {
   ])('%s: a star every total/steps boxes', (_, total, steps, expected) => {
     expect(stars(total, steps)).toEqual(expected);
     expect(expected.map((i) => woundBox(i, total, steps).mod)).toEqual(expected.map((_, k) => k + 1));
+  });
+});
+
+describe('singleFlight', () => {
+  it('ignores a second run for the same key while the first is going, and frees the key after', async () => {
+    const once = singleFlight();
+    let release;
+    const run = jest.fn(() => new Promise((resolve) => (release = resolve)));
+    const first = once('k', run);
+    expect(await once('k', run)).toBeUndefined();
+    expect(run).toHaveBeenCalledTimes(1);
+    release('done');
+    expect(await first).toBe('done');
+    await once('k', async () => {});
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('frees the key when the run fails, and other keys are not blocked', async () => {
+    const once = singleFlight();
+    await expect(once('k', async () => { throw new Error('x'); })).rejects.toThrow('x');
+    expect(await once('k', async () => 1)).toBe(1);
   });
 });

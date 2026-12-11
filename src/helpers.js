@@ -46,3 +46,20 @@ export function cleanRichText(html) {
   const clean = globalThis.foundry?.utils?.cleanHTML;
   return clean ? clean(text) : text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 }
+
+/**
+ * A guard against a fast second click: the function it returns runs `run()` for `key` unless a run for the
+ * same key is still going, and then returns undefined. Each caller makes its own, so keys never collide.
+ */
+export function singleFlight() {
+  const busy = new Set();
+  return async (key, run) => {
+    if (busy.has(key)) return;
+    busy.add(key);
+    try {
+      return await run();
+    } finally {
+      busy.delete(key);
+    }
+  };
+}

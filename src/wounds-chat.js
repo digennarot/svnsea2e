@@ -8,6 +8,7 @@ import { registerGmQuery, requestGm } from './gm-query.js';
 import { ActorType, isHero } from './enums.js';
 import { crewActed, crewWoundsUpdate, heroWoundsUpdate, roundKey, shipHitsUpdate, takeWounds, woundsUpdate } from './actor/rules.js';
 import { findBestPartition } from './roll/partition.js';
+import { singleFlight } from './helpers.js';
 
 const TEMPLATE = 'systems/svnsea2e/templates/chats/wounds-card.hbs';
 const QUERY = 'svnsea2e.wounds';
@@ -70,17 +71,7 @@ async function postWoundsCard(actor, target, wounds, dramatic, extra = {}) {
 }
 
 /** Attackers (an actor, or a ship's Crew) whose dialog is open: a second click would attack twice. */
-const attacking = new Set();
-
-async function once(key, attack) {
-  if (attacking.has(key)) return;
-  attacking.add(key);
-  try {
-    return await attack();
-  } finally {
-    attacking.delete(key);
-  }
-}
+const once = singleFlight();
 
 /** The owner of `actor` inflicts Wounds on the one token they target. */
 export function inflictWounds(actor) {

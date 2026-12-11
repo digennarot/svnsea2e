@@ -161,10 +161,8 @@ test('setup: scene, two ships with origin and crew, captain, tokens and combat',
       makeCaptain('Capitano Isabella'),
       makeCaptain('Capitano Vendetta'),
     ]);
-    await isabella.update({ 'flags.svnsea2e.shipsCrew': { members: [captainA.id] } });
-    await vendetta.update({ 'flags.svnsea2e.shipsCrew': { members: [captainB.id] } });
-    await captainA.setCrewMemberRole(isabella.id, 'captain');
-    await captainB.setCrewMemberRole(vendetta.id, 'captain');
+    await isabella.update({ 'flags.svnsea2e.shipsCrew.roster': [{ id: captainA.id, role: 'captain' }] });
+    await vendetta.update({ 'flags.svnsea2e.shipsCrew.roster': [{ id: captainB.id, role: 'captain' }] });
 
     const tokens = await scene.createEmbeddedDocuments('Token', [
       { name: isabella.name, actorId: isabella.id, x: 400, y: 400, actorLink: true },

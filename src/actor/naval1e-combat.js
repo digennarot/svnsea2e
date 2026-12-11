@@ -2,6 +2,7 @@
 import { findBestPartition } from '../roll/partition.js';
 import { ActorType } from '../enums.js';
 import { updateInitiative } from '../combat.js';
+import { singleFlight } from '../helpers.js';
 import {
   TARGET_DAMAGE_AREA, boardingCheck, broadsideCost, broadsideDice, isCriticalHit, naval1eDamageUpdate,
   naval1eExplodes, volleyHits,
@@ -121,13 +122,12 @@ export async function resolveBoarding({ attackerShip, defenderShip, isFirstRound
 }
 
 /** Message ids being absorbed right now: blocks a fast double click before the ship flag is saved. */
-const absorbing = new Set();
+const absorbing = singleFlight();
 
 export function onNaval1eAbsorbClick(target) {
   const message = game.messages.get(target.closest('[data-message-id]')?.dataset.messageId);
-  if (!message || absorbing.has(message.id)) return Promise.resolve();
-  absorbing.add(message.id);
-  return absorb(message).finally(() => absorbing.delete(message.id));
+  if (!message) return Promise.resolve();
+  return absorbing(message.id, () => absorb(message));
 }
 
 /** Only the defender's owners see the absorb button. */
