@@ -82,23 +82,27 @@ export class MapImportApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Imports the atlas and the Théah scene keeping their ids, since Note pins reference pages by id. */
   static async #onInstallAtlas() {
-    const src = this.#values().src;
-    const atlasPack = game.packs.get(ATLAS_PACK);
-    const scenePack = game.packs.get(SCENES_PACK);
-    const [entry] = await atlasPack.getIndex();
-    const [sceneIndex] = await scenePack.getIndex();
-    if (!game.journal.has(entry._id)) await game.journal.importFromCompendium(atlasPack, entry._id, {}, { keepId: true });
+    try {
+      const src = this.#values().src;
+      const atlasPack = game.packs.get(ATLAS_PACK);
+      const scenePack = game.packs.get(SCENES_PACK);
+      const [entry] = await atlasPack.getIndex();
+      const [sceneIndex] = await scenePack.getIndex();
+      if (!game.journal.has(entry._id)) await game.journal.importFromCompendium(atlasPack, entry._id, {}, { keepId: true });
 
-    let scene = game.scenes.get(sceneIndex._id);
-    if (!scene) scene = await game.scenes.importFromCompendium(scenePack, sceneIndex._id, {}, { keepId: true });
-    if (src) {
-      // The credit Chaosium asks for, next to the image; added once.
-      await scene.updateEmbeddedDocuments('Level', [{ _id: LEVEL_ID, 'background.src': src }]);
-      if (!scene.drawings.some((d) => d.text === CHAOSIUM_CREDIT))
-        await scene.createEmbeddedDocuments('Drawing', [attributionDrawing(CHAOSIUM_CREDIT, scene.height)]);
-    } else {
-      ui.notifications.warn('SVNSEA2E.Maps.AtlasNoImage', { localize: true });
+      let scene = game.scenes.get(sceneIndex._id);
+      if (!scene) scene = await game.scenes.importFromCompendium(scenePack, sceneIndex._id, {}, { keepId: true });
+      if (src) {
+        // The credit Chaosium asks for, next to the image; added once.
+        await scene.updateEmbeddedDocuments('Level', [{ _id: LEVEL_ID, 'background.src': src }]);
+        if (!scene.drawings.some((d) => d.text === CHAOSIUM_CREDIT))
+          await scene.createEmbeddedDocuments('Drawing', [attributionDrawing(CHAOSIUM_CREDIT, scene.height)]);
+      } else {
+        ui.notifications.warn('SVNSEA2E.Maps.AtlasNoImage', { localize: true });
+      }
+      await scene.view();
+    } catch (err) {
+      saveFailed(err);
     }
-    await scene.view();
   }
 }
