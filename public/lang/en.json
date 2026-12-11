@@ -913,6 +913,7 @@
   "SVNSEA2E.Naval1e.NotEnoughRaises": "The broadside costs {cost} Raises, the ship has {raises}.",
   "SVNSEA2E.Naval1e.NotDefender": "Only the defending ship's owner absorbs this volley.",
   "SVNSEA2E.Naval1e.AlreadyAbsorbed": "This volley was already absorbed.",
+  "SVNSEA2E.Naval1e.AbsorbFailed": "The volley could not be absorbed: a GM must be connected.",
   "SVNSEA2E.Naval1e.CannotBoard": "Boarding needs two ships.",
   "SVNSEA2E.Naval1e.BoardingOutOfRange": "Quick boarding needs 1 Raise of distance.",
   "SVNSEA2E.Naval1e.Target.hull": "hull",

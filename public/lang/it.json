@@ -913,6 +913,7 @@
   "SVNSEA2E.Naval1e.NotEnoughRaises": "La bordata costa {cost} Incrementi, la nave ne ha {raises}.",
   "SVNSEA2E.Naval1e.NotDefender": "Solo chi possiede la nave bersaglio assorbe questa bordata.",
   "SVNSEA2E.Naval1e.AlreadyAbsorbed": "Questa bordata è già stata assorbita.",
+  "SVNSEA2E.Naval1e.AbsorbFailed": "Impossibile assorbire la bordata: serve un GM connesso.",
   "SVNSEA2E.Naval1e.CannotBoard": "L'abbordaggio richiede due navi.",
   "SVNSEA2E.Naval1e.BoardingOutOfRange": "L'abbordaggio rapido richiede 1 Incremento di distanza.",
   "SVNSEA2E.Naval1e.Target.hull": "scafo",

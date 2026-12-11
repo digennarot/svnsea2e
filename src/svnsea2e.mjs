@@ -54,7 +54,7 @@ import { ItemSheetSS2eSorcery } from './item/sheets/sorcery.js';
 import { ItemSheetSS2eStory } from './item/sheets/story.js';
 
 import { chatEventHandler, hideBuyDice, hideTrackerAdd } from './eventhandler.js';
-import { fireBattery, hideNaval1eAbsorb, naval1eRoll, resolveBoarding } from './actor/naval1e-combat.js';
+import { fireBattery, hideNaval1eAbsorb, naval1eRoll, registerNaval1eQuery, resolveBoarding } from './actor/naval1e-combat.js';
 import { SorteCardModel } from './card/card-sorte-model.js';
 import { animateSorteReveal, hideSorteActions, postSorteDraw, registerSorteQuery, sorteChatHandler } from './card/sorte-chat.js';
 import { SorteReadingApp } from './card/sorte-reading-app.js';
@@ -233,6 +233,7 @@ Hooks.once('ready', async function () {
   registerSorteQuery();
   woundsChatHandler();
   registerWoundsQuery();
+  registerNaval1eQuery();
 
   game.svnsea2e.toolbox.render(true);
   game.svnsea2e.combatHud.refresh();
