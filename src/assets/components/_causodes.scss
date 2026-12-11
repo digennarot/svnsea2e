@@ -1,0 +1,29 @@
+// Optional causodes mode: the core's ship header sizes its parts but leaves the rows to the system's base sheet
+// (Warhammer sheets make them flex rows). Layout only: colours and fonts stay the core's.
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+}
+
+.header-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.details-row:not(.name) {
+  display: flex;
+  gap: 0.5rem;
+}
+
+// the label is a caption under its field
+.detail-group {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-size: 0.75em;
+    text-align: center;
+  }
+}

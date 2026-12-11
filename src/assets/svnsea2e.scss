@@ -95,6 +95,10 @@
   @import 'components/toolbox';
 }
 
+.svnsea2e-causodes .shipcombat-ship-header {
+  @import 'components/causodes';
+}
+
 // The Sorte chat cards and app carry .svnsea2e on their root; _sorte.scss uses & for the root itself.
 .svnsea2e {
   @import 'components/sorte';

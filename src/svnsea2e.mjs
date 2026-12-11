@@ -2,6 +2,7 @@
 import './assets/svnsea2e.scss';
 import { SVNSEA2E } from './config.js';
 import { registerSystemSettings } from './settings.js';
+import { activateCausodes } from './module/naval-causodes/index.js';
 import { preloadHandlebarsTemplates } from './templates.js';
 import { ActorType, ItemTypes } from './enums';
 
@@ -183,6 +184,9 @@ Hooks.once('init', async function () {
   for (const [documentClass, type, sheet] of sheets)
     DocumentSheetConfig.registerSheet(documentClass, 'svnsea2e', sheet, { types: [type], makeDefault: true });
 
+  // Optional causodes mode: no-op unless chosen in the settings and the core is active; must stay in this synchronous part of init
+  activateCausodes();
+
   // Stored rich text printed with {{{ }}} goes through the cleaner, so a shared item cannot run a script
   Handlebars.registerHelper('richText', (html) => cleanRichText(html));
 
@@ -299,6 +303,8 @@ Hooks.once('setup', function () {
  * compendium, a duplicate or a drop, is kept.
  **/
 const setDefaultImg = (document) => {
+  // causodes types ("svnsea2e.ship"…) have no icon here; the core picks its own
+  if (document.type.includes('.')) return;
   const img = document._source.img;
   if (!img || img === document.constructor.DEFAULT_ICON)
     document.updateSource({ img: `systems/svnsea2e/icons/${document.type}.jpg` });

@@ -2,8 +2,8 @@
 
 Le regole navali sono implementate **nativamente** nel sistema. Il manuale vince su qualsiasi altra fonte: non aggiungere meccaniche che il cap. 07 non ha. L'unica eccezione è la modalità opzionale `causodes` (vedi sotto), isolata dal codice nativo.
 
-### Modalità opzionale `causodes` (eccezione voluta dall'utente) — **pianificata, non ancora scritta**
-- **Stato:** nel codice non esistono né l'impostazione `navalSystemMode` né la cartella `src/module/naval-causodes/`. I punti seguenti descrivono come va costruita, non codice esistente: non cercarla e non presumere che ci sia. Si scrive solo se l'utente lo chiede.
+### Modalità opzionale `causodes` (eccezione voluta dall'utente)
+- **Stato:** scritta. Impostazione `navalSystemMode` in `src/settings.js`, bridge in `src/module/naval-causodes/`, E2E in `tests/e2e/naval-causodes.e2e.js` (richiede il core e socketlib attivi nel mondo di test). Le meccaniche adattate dal PDF (costo della bordata, scafo squarciato, incendi) **non** sono scritte: il core non ha un punto di estensione per loro.
 - L'impostazione del mondo `navalSystemMode` può valere `"native"` (default) o `"causodes"`. È solo per il GM e richiede la ricarica.
 - La modalità `causodes` è attiva solo se l'impostazione vale `"causodes"` e il modulo `causodes-shipcombat-core` è attivo. In tutti gli altri casi il sistema si comporta come se il bridge non esistesse.
 - Il bridge sta in `src/module/naval-causodes/`. Non importa e non modifica il codice navale nativo (`shipModel.js`, `rules.js`, `naval1e*.js`, `wounds-chat.js`, `combat*.js`). Il codice nativo non si rimuove.

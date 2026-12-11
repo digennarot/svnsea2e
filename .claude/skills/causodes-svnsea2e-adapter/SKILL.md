@@ -11,7 +11,10 @@ L'integrazione vive **dentro il sistema**, non in un modulo esterno. Il combatti
 
 - Impostazione del mondo `svnsea2e.navalSystemMode`: `"native"` (default) | `"causodes"`. Solo il GM la cambia e richiede la ricarica (`requiresReload: true`): il core va configurato prima di `init`, quindi non si cambia a caldo.
 - La modalità causodes è attiva solo se `navalSystemMode === "causodes"` **e** `game.modules.get("causodes-shipcombat-core")?.active`. Altrimenti il bridge non chiama `ShipCombat.configure` e non registra nulla.
-- Tutto il codice del bridge sta in `src/module/naval-causodes/`. Viene caricato con `import()` dinamico solo se la guardia passa.
+- Tutto il codice del bridge sta in `src/module/naval-causodes/`. `svnsea2e.mjs` lo importa staticamente, ma il bridge è inerte: esporta solo factory e `activateCausodes()`.
+- **Ordine di caricamento:** Foundry valuta gli esmodules del sistema prima di quelli dei moduli, e `game` non esiste ancora. Quindi la guardia e `ShipCombat.configure` stanno nella parte sincrona dell'`init` del sistema, dopo `registerSystemSettings()`: quel listener è registrato prima di quello del core e scatta per primo. Un `import()` dinamico lì sarebbe una corsa.
+- **Tipi:** il core usa `${moduleId}.ship` ecc. e `moduleId` deve essere `svnsea2e` (scope di flag e impostazioni). Per un sistema i tipi esistono solo se sono in `public/system.json`, quindi sono dichiarati lì con il punto nel nome e ci sono anche in modalità nativa. `createDialog` di `SvnSea2EActor`/`SvnSea2EItem` li nasconde finché la modalità è spenta.
+- Con il core attivo e la modalità `native`, il core scrive da solo un `console.error` («configure() was not called»). `naval-combat.e2e.js` va lanciato con il core disattivato.
 - Il bridge non importa e non modifica `shipModel.js`, `rules.js`, `naval1e.js`, `naval1e-combat.js`, `wounds-chat.js`, `combat.js` o `combat-hud.js`.
 - `causodes-shipcombat-core` (GPL-3.0) non si copia e non si importa con `import` ES: si usa solo a runtime tramite `globalThis.ShipCombat._api`.
 
@@ -69,7 +72,9 @@ Valgono solo nel bridge, applicate tramite i punti di estensione dell'adattatore
 - **Scafo squarciato:** i 10 non esplodono.
 - **Incendi:** 1 Colpo per incendio all'inizio del Round. Con 10 su 1d10 l'incendio si propaga: sartiame → ponte → scafo → +1.
 
-Queste regole sono funzioni pure in `src/module/naval-causodes/rules.js` con il loro `rules.spec.js`. Se una meccanica non si aggancia a un punto di estensione reale del core, non si forza: si segnala.
+Se una meccanica non si aggancia a un punto di estensione reale del core, non si forza: si segnala.
+
+**Stato (core 2.5.3): nessuna delle tre è scritta.** Il core non chiama mai `resolveHitRoll`. Ogni colpo è un `new Roll(getRollFormula())` valutato da `isHit(roll, accuracy, targetAC)`, che non riceve distanza, munizioni o parte bersaglio. Il core non ha vento né un hook di inizio Round per gli incendi. `src/module/naval-causodes/rules.js` contiene solo le regole agganciate: ruoli → Tratto/Abilità, Incrementi del pool, iniziativa, «1d10 + valore, ogni 10 pieno è un Incremento» per colpi singoli e attributi delle navi PNG.
 
 ## 5. Checklist di verifica
 
