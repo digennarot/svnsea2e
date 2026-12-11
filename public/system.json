@@ -75,7 +75,10 @@
       },
       "villain": {
         "htmlFields": ["concept"]
-      }
+      },
+      "svnsea2e.ship": {},
+      "svnsea2e.npcShip": {},
+      "svnsea2e.shipOrdnance": {}
     },
     "Item": {
       "advantage": {
@@ -119,8 +122,8 @@
       },
       "hubris": {
         "htmlFields": ["description"]
-      }
-      
+      },
+      "svnsea2e.component": {}
     }
   },
   "packs": [

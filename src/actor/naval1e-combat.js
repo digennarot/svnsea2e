@@ -3,6 +3,7 @@ import { findBestPartition } from '../roll/partition.js';
 import { ActorType } from '../enums.js';
 import { updateInitiative } from '../combat.js';
 import { singleFlight } from '../helpers.js';
+import { registerGmQuery, requestGm } from '../gm-query.js';
 import {
   TARGET_DAMAGE_AREA, boardingCheck, broadsideCost, broadsideDice, isCriticalHit, naval1eDamageUpdate,
   naval1eExplodes, volleyHits,
@@ -13,9 +14,12 @@ const BATTERY = { short: 'shortRangeCannons', long: 'longRangeCannons', chase: '
 // 2e has no Craft or Command skill: Sailing and Warfare stand in for them
 const ABSORB = { hull: ['hull', 'sailing'], sails: ['sails', 'athletics'], crew: ['discipline', 'warfare'] };
 
-const t = (key, data) => game.i18n.localize(`SVNSEA2E.Naval1e.${key}`, data);
+// format, not localize: localize drops `data`, and the player would read {cost}
+const t = (key, data) => game.i18n.format(`SVNSEA2E.Naval1e.${key}`, data);
 const warn = (key, data) => { ui.notifications.warn(t(key, data)); return null; };
 const enabled = () => game.settings.get('svnsea2e', 'naval1e') || warn('Disabled');
+const QUERY = 'svnsea2e.naval1eAbsorb';
+const isAbsorbed = (ship, messageId) => !!ship.getFlag('svnsea2e', 'naval1eAbsorbed')?.[messageId];
 
 async function rollDice(n, explodes) {
   if (n <= 0) return { rolls: [], raises: 0 };
@@ -78,22 +82,26 @@ export async function fireBattery({
   });
 }
 
-/** The defender's owner absorbs a volley once: Trait + Skill per area, the rest becomes damage. */
+/**
+ * The defender's owner absorbs a volley once: rolls Trait + Skill per area here, with their own Hero, then the
+ * active GM writes the damage. Two owners of one ship may click together: the GM's queue lets only one through.
+ */
 async function absorb(message) {
   // Read from the message flags, not the button's data attributes: the DOM is client-editable
   const volley = message?.getFlag('svnsea2e', 'naval1eVolley');
   const ship = volley && fromUuidSync(volley.defender);
   if (!ship?.isOwner) return warn('NotDefender');
-  if (ship.getFlag('svnsea2e', 'naval1eAbsorbed')?.[message.id]) return warn('AlreadyAbsorbed');
+  // The GM checks again; this only spares a roll that could not count
+  if (isAbsorbed(ship, message.id)) return warn('AlreadyAbsorbed');
   const [traitKey, skillKey] = ABSORB[volley.area];
   const result = await naval1eRoll({ ship, traitKey, hero: game.user.character, skillKey });
   if (!result) return null;
-  const hits = volleyHits({ damageRaises: volley.damage, absorbRaises: result.raises });
-  await ship.update({
-    ...naval1eDamageUpdate(ship.system.naval1e.damage, volley.area, hits),
-    // One key per volley, so an older card cannot be absorbed again
-    [`flags.svnsea2e.naval1eAbsorbed.${message.id}`]: true,
+  const hits = await requestGm(QUERY, { messageId: message.id, raises: result.raises }, resolveAbsorb, {
+    label: 'Absorbing a volley',
+    warn: (err) => game.i18n.localize(game.i18n.has(err?.message) ? err.message : 'SVNSEA2E.Naval1e.AbsorbFailed'),
   });
+  // Not a number when it failed: requestGm has already told the player why
+  if (!Number.isInteger(hits)) return null;
   const content = await foundry.applications.handlebars.renderTemplate(TEMPLATE, {
     absorbed: true, defender: ship.name, rolls: result.rolls, explodes: result.explodes, absorbRaises: result.raises,
     hits, area: t(`Trait.${volley.area}`),
@@ -101,6 +109,29 @@ async function absorb(message) {
   return ChatMessage.create({
     style: CONST.CHAT_MESSAGE_STYLES.OTHER, content, speaker: ChatMessage.getSpeaker({ actor: ship }),
   });
+}
+
+/** Runs on the active GM's client, one request at a time (gm-query): checks the requester and marks the volley. */
+async function resolveAbsorb({ messageId, raises, userId }) {
+  if (!game.settings.get('svnsea2e', 'naval1e')) throw new Error('naval1e is off');
+  const requester = game.users.get(userId);
+  const volley = game.messages.get(messageId)?.getFlag('svnsea2e', 'naval1eVolley');
+  if (!requester || !volley || !Number.isInteger(raises) || raises < 0) throw new Error('nothing to absorb');
+  const ship = await fromUuid(volley.defender);
+  if (!ship?.testUserPermission(requester, 'OWNER')) throw new Error('not allowed');
+  if (isAbsorbed(ship, messageId)) throw new Error('SVNSEA2E.Naval1e.AlreadyAbsorbed');
+  const hits = volleyHits({ damageRaises: volley.damage, absorbRaises: raises });
+  await ship.update({
+    ...naval1eDamageUpdate(ship.system.naval1e.damage, volley.area, hits),
+    // One key per volley, so an older card cannot be absorbed again
+    [`flags.svnsea2e.naval1eAbsorbed.${messageId}`]: true,
+  });
+  return hits;
+}
+
+/** Call once: the GM's client answers the players' absorb requests. */
+export function registerNaval1eQuery() {
+  registerGmQuery(QUERY, resolveAbsorb);
 }
 
 /** Quick boarding at 1 Raise of distance: compares the boarding strengths, Ship Adventures included. */

@@ -81,7 +81,7 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
 
   static PARTS = {
     header: { template: `${T}/header.hbs` },
-    step: { template: `${T}/steps/concept.hbs`, scrollable: [''] },
+    step: { template: `${T}/steps/nation.hbs`, scrollable: [''] },
     summary: { template: `${T}/summary.hbs`, scrollable: [''] },
     footer: { template: `${T}/footer.hbs` },
   };
@@ -194,14 +194,6 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
               checked: draft.archetype === id,
             })),
           ],
-          // Warn on the first step, not when the player gets stuck at Backgrounds.
-          missingContent: [
-            ...new Set(
-              Object.entries(REQUIRED_CONTENT)
-                .filter(([type]) => !catalog[type].length)
-                .map(([, step]) => loc(`SVNSEA2E.Creator.Step.${step}`)),
-            ),
-          ].join(', '),
           questions: questionIds.map((id) => ({
             id,
             label: loc(`SVNSEA2E.Creator.Question.${id}`),
@@ -223,6 +215,14 @@ export default class CharacterCreatorApp extends HandlebarsApplicationMixin(Appl
         };
       case 'nation':
         return {
+          // Warn on the first step, not when the player gets stuck at Backgrounds.
+          missingContent: [
+            ...new Set(
+              Object.entries(REQUIRED_CONTENT)
+                .filter(([type]) => !catalog[type].length)
+                .map(([, step]) => loc(`SVNSEA2E.Creator.Step.${step}`)),
+            ),
+          ].join(', '),
           nations: Object.fromEntries(
             Object.entries(cfg.nations).filter(([k]) => k !== 'none'),
           ),

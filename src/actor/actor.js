@@ -1,11 +1,19 @@
 import { ActorType, isHero } from "../enums";
 import { dramaticFromWounds, heroWoundsUpdate, legacyHeroWounds, normalHeroWounds } from "./rules";
+import { hiddenTypes } from "../module/naval-causodes/index.js";
 
 /**
  * Extend the base Actor entity by definin`g` a custom roll data structure which is ideal for the Simple system.
  * @extends {Actor}
  */
 export class SvnSea2EActor extends Actor {
+  /** The causodes ship types exist in system.json but stay out of the dialog while that mode is off. */
+  static createDialog(data = {}, createOptions = {}, options = {}) {
+    const hidden = hiddenTypes();
+    const types = (options.types ?? this.TYPES).filter((t) => !hidden.includes(t));
+    return super.createDialog(data, createOptions, { ...options, types });
+  }
+
   /**
    * Augment the basic actor data with additional dynamic data.
    */

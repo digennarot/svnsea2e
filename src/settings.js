@@ -54,6 +54,22 @@ export const registerSystemSettings = function () {
     type: Boolean,
     default: false,
   });
+
+  // Optional causodes-shipcombat-core tactical layer: needs that module active too. Read before the core's init, hence the reload
+  game.settings.register('svnsea2e', 'navalSystemMode', {
+    name: 'SVNSEA2E.Settings.NavalSystemMode.Name',
+    hint: 'SVNSEA2E.Settings.NavalSystemMode.Hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    requiresReload: true,
+    type: String,
+    choices: {
+      native: 'SVNSEA2E.Settings.NavalSystemMode.Native',
+      causodes: 'SVNSEA2E.Settings.NavalSystemMode.Causodes',
+    },
+    default: 'native',
+  });
 };
 
 export const OFFICIAL_PACKS = ['eroi-malvagi', 'theah-v1-actors', 'theah-v1-items', 'theah-v2-actors', 'theah-v2-items'];

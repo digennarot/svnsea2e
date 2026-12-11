@@ -1,10 +1,18 @@
 import { ItemTypes } from "../enums";
+import { hiddenTypes } from "../module/naval-causodes/index.js";
 
 /**
  * Extend the basic Item with some very simple modifications.
  * @extends {Item}
  */
 export class SvnSea2EItem extends Item {
+  /** The causodes component type exists in system.json but stays out of the dialog while that mode is off. */
+  static createDialog(data = {}, createOptions = {}, options = {}) {
+    const hidden = hiddenTypes();
+    const types = (options.types ?? this.TYPES).filter((t) => !hidden.includes(t));
+    return super.createDialog(data, createOptions, { ...options, types });
+  }
+
   /**
    * Augment the basic Item data model with additional dynamic data.
    */

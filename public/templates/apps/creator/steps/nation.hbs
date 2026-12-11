@@ -1,4 +1,5 @@
 <section class="creator-step">
+  {{#if missingContent}}<p class="notification warning" role="alert">{{localize "SVNSEA2E.Creator.MissingContent" steps=missingContent}}</p>{{/if}}
   <p class="hint">{{localize "SVNSEA2E.Creator.Hint.nation"}}</p>
   <label class="creator-field">{{localize "SVNSEA2E.Nation"}}
     <select name="nation">{{selectOptions nations selected=draft.nation blank="" localize=true}}</select>

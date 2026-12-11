@@ -2,6 +2,7 @@
 import './assets/svnsea2e.scss';
 import { SVNSEA2E } from './config.js';
 import { registerSystemSettings } from './settings.js';
+import { activateCausodes } from './module/naval-causodes/index.js';
 import { preloadHandlebarsTemplates } from './templates.js';
 import { ActorType, ItemTypes } from './enums';
 
@@ -54,7 +55,7 @@ import { ItemSheetSS2eSorcery } from './item/sheets/sorcery.js';
 import { ItemSheetSS2eStory } from './item/sheets/story.js';
 
 import { chatEventHandler, hideBuyDice, hideTrackerAdd } from './eventhandler.js';
-import { fireBattery, hideNaval1eAbsorb, naval1eRoll, resolveBoarding } from './actor/naval1e-combat.js';
+import { fireBattery, hideNaval1eAbsorb, naval1eRoll, registerNaval1eQuery, resolveBoarding } from './actor/naval1e-combat.js';
 import { SorteCardModel } from './card/card-sorte-model.js';
 import { animateSorteReveal, hideSorteActions, postSorteDraw, registerSorteQuery, sorteChatHandler } from './card/sorte-chat.js';
 import { SorteReadingApp } from './card/sorte-reading-app.js';
@@ -183,6 +184,9 @@ Hooks.once('init', async function () {
   for (const [documentClass, type, sheet] of sheets)
     DocumentSheetConfig.registerSheet(documentClass, 'svnsea2e', sheet, { types: [type], makeDefault: true });
 
+  // Optional causodes mode: no-op unless chosen in the settings and the core is active; must stay in this synchronous part of init
+  activateCausodes();
+
   // Stored rich text printed with {{{ }}} goes through the cleaner, so a shared item cannot run a script
   Handlebars.registerHelper('richText', (html) => cleanRichText(html));
 
@@ -233,6 +237,7 @@ Hooks.once('ready', async function () {
   registerSorteQuery();
   woundsChatHandler();
   registerWoundsQuery();
+  registerNaval1eQuery();
 
   game.svnsea2e.toolbox.render(true);
   game.svnsea2e.combatHud.refresh();
@@ -298,6 +303,8 @@ Hooks.once('setup', function () {
  * compendium, a duplicate or a drop, is kept.
  **/
 const setDefaultImg = (document) => {
+  // causodes types ("svnsea2e.ship"…) have no icon here; the core picks its own
+  if (document.type.includes('.')) return;
   const img = document._source.img;
   if (!img || img === document.constructor.DEFAULT_ICON)
     document.updateSource({ img: `systems/svnsea2e/icons/${document.type}.jpg` });
