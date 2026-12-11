@@ -31,7 +31,8 @@ const classes = new Set(core);
 for (const s of selectorStrings) for (const m of s.matchAll(/\.([\w-]+)/g)) classes.add(m[1]);
 const hbsClassAttr = [...hbs.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
 for (const c of classes) {
-  if (generatedByJs.has(c)) continue;
+  // shipcombat-*: rendered by causodes-shipcombat-core's own templates (naval-causodes bridge)
+  if (generatedByJs.has(c) || c.startsWith('shipcombat-')) continue;
   // `}` / `{` count as boundaries: class="sorte-card{{#if x}} is-x{{/if}}"
   if (!new RegExp(`(^|[\\s"}])${c}([\\s"{]|$)`).test(' ' + hbsClassAttr + ' ')) fail(`.${c} used by JS but absent from templates`);
 }
