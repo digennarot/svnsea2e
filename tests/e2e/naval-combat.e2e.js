@@ -412,8 +412,10 @@ test('broadside: crew act posts a Chat Card; taking the Hits updates the target 
     before.crews[1],
   ]);
 
+  // A Crew acts once per Round (cap. 7): Cannonieri fire again only in the next one.
   // Vendetta del Mare's turn: her two Crews still have Strength, so the HUD offers both.
-  await page.evaluate((id) => {
+  await page.evaluate(async (id) => {
+    await game.combat.nextRound();
     const turn = game.combat.turns.findIndex((c) => c.actorId === id);
     return game.combat.update({ turn });
   }, vendetta);
