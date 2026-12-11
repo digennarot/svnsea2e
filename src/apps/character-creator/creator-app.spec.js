@@ -122,6 +122,8 @@ test('navigation refreshes choices and Arcana draws update the draft', async () 
   };
 
   expect((await context()).stepId).toBe('nation');
+  // The nation is the first step: missing content (no Advantages here) is reported there, before any choice
+  expect((await step()).missingContent).toContain('SVNSEA2E.Creator.Step.advantages');
   change({ nation: 'ussura' });
   change({ nationTrait: 'wits' });
   actions.next.call(app);
