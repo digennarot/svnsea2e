@@ -161,10 +161,8 @@ test('setup: scene, two ships with origin and crew, captain, tokens and combat',
       makeCaptain('Capitano Isabella'),
       makeCaptain('Capitano Vendetta'),
     ]);
-    await isabella.update({ 'flags.svnsea2e.shipsCrew': { members: [captainA.id] } });
-    await vendetta.update({ 'flags.svnsea2e.shipsCrew': { members: [captainB.id] } });
-    await captainA.setCrewMemberRole(isabella.id, 'captain');
-    await captainB.setCrewMemberRole(vendetta.id, 'captain');
+    await isabella.update({ 'flags.svnsea2e.shipsCrew.roster': [{ id: captainA.id, role: 'captain' }] });
+    await vendetta.update({ 'flags.svnsea2e.shipsCrew.roster': [{ id: captainB.id, role: 'captain' }] });
 
     const tokens = await scene.createEmbeddedDocuments('Token', [
       { name: isabella.name, actorId: isabella.id, x: 400, y: 400, actorLink: true },
@@ -414,8 +412,10 @@ test('broadside: crew act posts a Chat Card; taking the Hits updates the target 
     before.crews[1],
   ]);
 
+  // A Crew acts once per Round (cap. 7): Cannonieri fire again only in the next one.
   // Vendetta del Mare's turn: her two Crews still have Strength, so the HUD offers both.
-  await page.evaluate((id) => {
+  await page.evaluate(async (id) => {
+    await game.combat.nextRound();
     const turn = game.combat.turns.findIndex((c) => c.actorId === id);
     return game.combat.update({ turn });
   }, vendetta);

@@ -1,6 +1,6 @@
 import { crewActed, raiseAfterSpend } from './actor/rules.js';
 import { ActorType } from './enums.js';
-import { saveFailed } from './helpers.js';
+import { saveFailed, singleFlight } from './helpers.js';
 
 /**
  * The combatants that stand for `actor`: an unlinked token's actor is only its own combatant, a world actor
@@ -40,17 +40,12 @@ export function setRaisesFromRoll(actor, raises) {
  */
 export async function spendRaise(c) {
   const next = c?.isOwner ? raiseAfterSpend(c.initiative) : null;
+  if (next === null) return;
   // A second click while the first spend is saving would read the same Raise and spend nothing new
-  if (next === null || spending.has(c.id)) return;
-  spending.add(c.id);
-  try {
-    await Promise.all([c.update({ initiative: next }), c.actor?.update({ system: { initiative: next } })]);
-  } finally {
-    spending.delete(c.id);
-  }
+  await spending(c.id, () => Promise.all([c.update({ initiative: next }), c.actor?.update({ system: { initiative: next } })]));
 }
 
-const spending = new Set();
+const spending = singleFlight();
 
 /**
  * A new Round starts with no raises: one GM (the active one) clears every combatant and zeroes its actor.

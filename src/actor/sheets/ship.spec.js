@@ -56,3 +56,43 @@ describe('ship crew add and delete', () => {
     expect(ship.crewList.map((c) => c.name)).toEqual(['Poppa']);
   });
 });
+
+describe('ship roster', () => {
+  let crewRoster;
+  let ActorSheetSS2eShip;
+
+  beforeAll(() => {
+    global.foundry = {
+      applications: {
+        api: { ApplicationV2: class {}, HandlebarsApplicationMixin: (base) => base, DialogV2: {} },
+        sheets: { ActorSheetV2: class {} },
+      },
+    };
+    ({ crewRoster, ActorSheetSS2eShip } = require('./ship.js'));
+  });
+
+  it('reads the roster kept on the ship', () => {
+    expect(crewRoster({ roster: [{ id: 'a', role: 'captain' }] })).toEqual([{ id: 'a', role: 'captain' }]);
+  });
+
+  it('reads an older world: member ids on the ship, roles on the actors', () => {
+    const roles = { a: 'captain', b: null };
+    expect(crewRoster({ members: ['a', 'b'] }, (id) => roles[id])).toEqual([{ id: 'a', role: 'captain' }]);
+    expect(crewRoster(undefined)).toEqual([]);
+  });
+
+  it("a drop writes only the ship, so its owner can add an actor they don't own", async () => {
+    const ship = {
+      id: 's1',
+      getFlag: () => ({ roster: [{ id: 'a', role: 'cook' }] }),
+      update: jest.fn(),
+    };
+    global.game = { actors: { has: () => true, get: () => null } };
+    const sheet = Object.assign(Object.create(ActorSheetSS2eShip.prototype), { actor: ship });
+    const other = { id: 'a', setFlag: jest.fn() };
+    const role = { dataset: { role: 'captain' } };
+    await sheet._onDropActor({ target: { style: {}, closest: () => role } }, other);
+    expect(other.setFlag).not.toHaveBeenCalled();
+    expect(ship.update).toHaveBeenCalledWith({ 'flags.svnsea2e.shipsCrew.roster': [{ id: 'a', role: 'captain' }] });
+  });
+});

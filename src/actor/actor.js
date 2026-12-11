@@ -96,23 +96,6 @@ export class SvnSea2EActor extends Actor {
   }
 
   /**
-   * Remove a member from the crew
-   */
-  async removeFromCrew() {
-    await this.unsetFlag('svnsea2e', 'crewMember');
-  }
-
-  /**
-   * Set a crew member's role
-   */
-  async setCrewMemberRole(shipId, role) {
-    return this.setFlag('svnsea2e', 'crewMember', {
-      shipId: shipId,
-      role: role,
-    });
-  }
-
-  /**
    *
    */
   _prepareTraits(actorData) {

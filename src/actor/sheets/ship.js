@@ -1,21 +1,26 @@
 import ActorSheetSS2e, { editable } from './base.js';
-import { getItems } from '../../helpers.js';
+import { getItems, singleFlight } from '../../helpers.js';
 import { crewAttack } from '../../wounds-chat.js';
 import { shipOriginKey, shipOriginLabels } from '../rules.js';
 import { NAVAL1E_AMMO, NAVAL1E_STATIONS, NAVAL1E_TRAITS } from '../naval1e.js';
 
 /** Ships whose crew list is being saved: a click in that time would copy the old list and drop the new change. */
-const savingCrews = new Set();
+const savingCrews = singleFlight();
 
 /** Saves the crew list changed by `change(crews)` in one update. A second change during the save is ignored. */
-async function changeCrews(actor, change) {
-  if (savingCrews.has(actor.id)) return;
-  savingCrews.add(actor.id);
-  try {
-    return await actor.update({ 'system.crews': change(actor.system.toObject().crews) });
-  } finally {
-    savingCrews.delete(actor.id);
-  }
+const changeCrews = (actor, change) =>
+  savingCrews(actor.id, () => actor.update({ 'system.crews': change(actor.system.toObject().crews) }));
+
+/**
+ * The ship's roster as [{ id, role }], kept on the ship so its owner can add actors they don't own.
+ * Older worlds kept `members` ids here and each role on the crew actor: `legacyRole(id)` reads it.
+ */
+export function crewRoster(shipsCrew, legacyRole = () => null) {
+  if (shipsCrew?.roster) return shipsCrew.roster;
+  return (shipsCrew?.members ?? []).flatMap((id) => {
+    const role = legacyRole(id);
+    return role ? [{ id, role }] : [];
+  });
 }
 
 /** Crew roles in roster order, with their label keys. */
@@ -135,10 +140,9 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
         { label: game.i18n.localize(label), cssClass: role, actors: [], dataset: { type: 'shipsCrew', role } },
       ]),
     );
-    for (const id of flags.svnsea2e?.shipsCrew?.members ?? []) {
-      const crewMember = game.actors.get(id)?.getFlag('svnsea2e', 'crewMember');
-      // The flag holds one ship: an actor moved to another ship is no longer listed here
-      if (crewMember?.shipId === this.actor.id) crew[crewMember.role]?.actors.push(game.actors.get(id));
+    for (const { id, role } of this._roster()) {
+      const actor = game.actors.get(id);
+      if (actor) crew[role]?.actors.push(actor);
     }
     sheetData.crew = Object.values(crew);
   }
@@ -167,14 +171,8 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
     const role = event.target.closest('[data-role]')?.dataset.role;
     if (!role || actor.pack || !game.actors.has(actor.id)) return null;
 
-    const crew = foundry.utils.duplicate(
-      this.actor.getFlag('svnsea2e', 'shipsCrew') ?? {},
-    );
-    crew.members ??= [];
-    if (!crew.members.includes(actor.id)) crew.members.push(actor.id);
-
-    await actor.setCrewMemberRole(this.actor.id, role);
-    await this.actor.update({ 'flags.svnsea2e.shipsCrew': crew });
+    const roster = this._roster().filter((m) => m.id !== actor.id);
+    await this.actor.update({ 'flags.svnsea2e.shipsCrew.roster': [...roster, { id: actor.id, role }] });
     return actor;
   }
 
@@ -221,20 +219,17 @@ export class ActorSheetSS2eShip extends ActorSheetSS2e {
    *
    * @param {Event} event The originating click event
    */
-  async _onRemoveFromCrew(event, target) {
+  _onRemoveFromCrew(event, target) {
     const actorId = target.closest('.item').dataset.actorId;
-    const actor = game.actors.get(actorId);
+    return this.actor.update({ 'flags.svnsea2e.shipsCrew.roster': this._roster().filter((m) => m.id !== actorId) });
+  }
 
-    await actor.removeFromCrew();
-
-    const shipsCrew = this.actor.getFlag('svnsea2e', 'shipsCrew');
-
-    if (!shipsCrew) return;
-
-    const updateData = shipsCrew.members.filter((val) => val !== actor.id);
-
-    await this.actor.update({
-      'flags.svnsea2e.shipsCrew.members': updateData,
-    });
+  /** This ship's roster, read from an older world's format when needed. */
+  _roster() {
+    const legacyRole = (id) => {
+      const flag = game.actors.get(id)?.getFlag('svnsea2e', 'crewMember');
+      return flag?.shipId === this.actor.id ? flag.role : null;
+    };
+    return crewRoster(this.actor.getFlag('svnsea2e', 'shipsCrew'), legacyRole);
   }
 }
